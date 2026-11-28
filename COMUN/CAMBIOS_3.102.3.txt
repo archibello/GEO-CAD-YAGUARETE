@@ -1,0 +1,55 @@
+GeoCAD - versión 3.102.3
+========================
+IngeCAD: la vista previa, el PDF y la impresión pintan igual que la pantalla:
+los sombreados y rellenos quedan debajo de las líneas, también dentro de los
+bloques.
+
+Por qué
+   (Fernando, 28/11/2026, con capturas de «Pruebas con Haths.dwg»: el modelo,
+   la hoja Layout2 y su vista previa.) En pantalla, el bloque «Ventana» se ve
+   con todas sus líneas; en la vista previa desaparecen las que están sobre el
+   beige y las piezas marrones quedan sueltas, como una «L». Fernando: «Sí,
+   igualalo».
+
+Qué pasaba (en IngeCAD 0.8.0, 0.7.0, 0.6.8.2 y 0.6.7)
+   - Dentro del bloque «Ventana», los dos sombreados sólidos (el beige, que
+     cubre la ventana entera con huecos para las piezas marrones, y el de la
+     franja de arriba) se crearon DESPUÉS de las líneas, y el bloque no tiene
+     tabla de orden de dibujo.
+   - La pantalla de IngeCAD siempre pinta primero los rellenos y después las
+     líneas: se ve todo.
+   - La vista previa, el PDF y la impresión (ezdxf) pintan cada objeto encima
+     del anterior, y el interior de los bloques en el orden en que se crearon:
+     el beige, último, tapaba las líneas. La 3.102.1 ordenaba lo que muestra
+     cada ventana de la hoja, pero no entraba en los bloques.
+   No era un problema de escala ni de grosores: la ventana de Layout2 está a
+   1:50 exacto, y las líneas de 0,50 mm sobre una ventana de 3 mm de profundidad
+   en el papel son, de verdad, gruesas.
+
+Qué cambia
+   Con el módulo Orden de dibujo prendido (el de ALFRENTE / ALFONDO), al
+   imprimir se pinta con la misma regla que la pantalla: primero lo enviado
+   al fondo, después lo normal y al final lo traído al frente; dentro de cada
+   grupo, los sombreados y rellenos (HATCH, sólidos) debajo de las líneas, y
+   entre iguales, el orden de dibujo. Vale para:
+     - lo que muestra cada ventana de la hoja;
+     - lo dibujado sobre la hoja misma;
+     - el interior de cada bloque. Un bloque que trae su propia tabla de orden
+       (hecha en AutoCAD, por ejemplo) sale en ese orden, como en AutoCAD.
+   Los textos no se mueven: siguen encima. Fuera de la impresión (EXPLODE,
+   medidas) el contenido de los bloques queda en su orden de creación.
+   Apagado el módulo, como viene IngeCAD.
+   Una hoja de la pestaña Model impresa directamente (sin presentación) sigue
+   como antes, salvo el interior de los bloques.
+
+Pruebas
+   test_orden (en una hoja: el sólido de un bloque, el del modelo y el de la
+   hoja misma, hechos después de sus líneas, se pintan antes; traído al
+   frente, encima; un bloque con su tabla sale en ese orden; EXPLODE sin
+   cambios; apagado, como antes) y banco_sombreado_ventana 7h (IngeCAD real:
+   la escena de la vista previa / PDF / impresión de una hoja con un bloque
+   como la ventana de Fernando, pintada y medida: 400 píxeles negros de la
+   línea sobre el beige; apagado el módulo, 0: el problema). Con el archivo
+   de Fernando (autoguardado de las 08:53): la ventana de Layout2 pinta sus 4
+   sombreados y después sus 13 líneas; antes, el beige iba último.
+   TODO OK con IngeCAD 0.8.0, 0.7.0, 0.6.8.2 y 0.6.7.

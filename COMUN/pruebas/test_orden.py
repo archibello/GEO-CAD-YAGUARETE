@@ -337,4 +337,68 @@ modulos.poner("ingecad", "orden", True)
 assert orden.en_orden_de_dibujo(ezdxf.new().modelspace(), [borde, relleno]) == [borde, relleno]
 print("ok hojas e impresión: el orden de dibujo del modelo también en las ventanas de la hoja")
 
+# ---- impresión igual a la pantalla (3.102.3, Fernando: el bloque «Ventana» con
+# sus líneas en pantalla y tapadas por el sombreado en la vista previa;
+# «Sí, igualalo») --------------------------------------------------------------
+d4 = Document.new(); doc4 = d4.doc; m4 = doc4.modelspace()
+CUADRO = [(0, 0), (10, 0), (10, 2), (0, 2)]
+blk = doc4.blocks.new("Ventana")
+blk.add_line((0, 1), (10, 1), dxfattribs={"color": 250})           # línea primero
+fondo_b = blk.add_hatch(color=7); fondo_b.paths.add_polyline_path(CUADRO, is_closed=True)
+fondo_b.set_solid_fill(color=7)                                     # sólido al final
+m4.add_blockref("Ventana", (0, 0))
+linea_m = m4.add_line((0, 5), (10, 5))                              # modelo: línea
+tapa_m = m4.add_hatch(color=3); tapa_m.paths.add_polyline_path([(0, 4), (10, 4), (10, 6), (0, 6)], is_closed=True)
+tapa_m.set_solid_fill(color=3)                                      # y un sólido después
+h4 = doc4.layouts.new("Hoja")
+borde_h = h4.add_lwpolyline([(0, 0), (50, 0), (50, 50)], dxfattribs={"color": 1})
+sol_h = h4.add_hatch(color=2); sol_h.paths.add_polyline_path([(0, 0), (50, 0), (50, 50), (0, 50)], is_closed=True)
+sol_h.set_solid_fill(color=2)
+vp4 = h4.add_viewport(center=(100, 100), size=(100, 100), view_center_point=(5, 3), view_height=12)
+vp4.dxf.status = 2
+
+
+def pintado4(layout):
+    """Tipo y color de cada objeto en el orden en que lo pinta ezdxf."""
+    vistos = []
+
+    class F(Frontend):
+        def draw_entity(self, entity, properties):
+            if entity.dxftype() in ("LINE", "HATCH", "LWPOLYLINE"):
+                vistos.append((entity.dxftype(), entity.dxf.color))
+            return super().draw_entity(entity, properties)
+    F(RenderContext(doc4), Recorder()).draw_layout(layout)
+    return vistos
+
+
+p = pintado4(h4)
+# 1) en el bloque, el sólido (último creado) debajo de la línea
+assert p.index(("HATCH", 7)) < p.index(("LINE", 250)), p
+# 2) en el modelo que muestra la ventana, también
+assert p.index(("HATCH", 3)) < p.index(("LINE", 256)), p
+# 3) lo dibujado sobre la hoja misma, también
+assert p.index(("HATCH", 2)) < p.index(("LWPOLYLINE", 1)), p
+# 4) un sombreado TRAÍDO AL FRENTE sigue encima de las líneas normales
+DrawOrderCommand([tapa_m], "front").do(d4)
+p = pintado4(h4); assert p.index(("HATCH", 3)) > p.index(("LINE", 256)), p
+DrawOrderCommand([tapa_m], "back").do(d4)
+p = pintado4(h4); assert p.index(("HATCH", 3)) < p.index(("LINE", 256)), p
+# 5) un bloque con tabla de orden propia sale en ese orden (como AutoCAD)
+blk.set_redraw_order([(fondo_b.dxf.handle, "FFFFFF")])             # el sólido arriba de todo
+p = pintado4(h4); assert p.index(("HATCH", 7)) > p.index(("LINE", 250)), p
+blk.set_redraw_order([])
+# 6) fuera del pintado (EXPLODE, medidas), el bloque en su orden de creación
+ins = m4.query("INSERT")[0]
+assert [e.dxftype() for e in ins.virtual_entities()] == ["LINE", "HATCH"]
+# 7) apagado el módulo, como viene ezdxf: el sólido tapa la línea
+modulos.poner("ingecad", "orden", False)
+p = pintado4(h4)
+assert p.index(("HATCH", 7)) > p.index(("LINE", 250)), p
+assert p.index(("HATCH", 2)) > p.index(("LWPOLYLINE", 1)), p
+modulos.poner("ingecad", "orden", True)
+# 8) la regla sola: grupo, después relleno debajo, después orden de dibujo
+assert orden.como_en_pantalla(ezdxf.new().modelspace(), []) == []
+assert orden.como_en_pantalla(m4, [linea_m, tapa_m]) == [tapa_m, linea_m]
+print("ok impresión igual a la pantalla: rellenos debajo de las líneas en ventanas, hojas y bloques")
+
 print("TODO OK orden de dibujo")

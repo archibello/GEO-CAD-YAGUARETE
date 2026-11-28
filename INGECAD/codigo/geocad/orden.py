@@ -28,11 +28,22 @@ estén por detrás»; «en la vista previa es mucho más notorio»). Dos causas:
     en el orden en que se crearon los objetos, sin mirar la tabla: un sombreado
     hecho después de su borde se pintaba encima. Ahora va en el orden de dibujo.
 
+Impresión igual a la pantalla (3.102.3, Fernando, 28/11/2026: el bloque
+«Ventana» con sus líneas en pantalla y tapadas por el beige en la vista
+previa; «Sí, igualalo»). La pantalla, dentro de cada grupo, pone los rellenos
+debajo de las líneas; la impresión pintaba cada objeto encima del anterior, y
+el interior de los bloques (que no tienen tabla) en el orden de creación: los
+sombreados hechos al final tapaban todo. Ahora la ventana de la hoja, lo
+dibujado sobre la hoja y el interior de cada bloque se pintan como en
+pantalla: grupo (fondo, normal, frente) y, dentro de él, rellenos abajo. Un
+bloque con tabla de orden propia sale en ese orden, como AutoCAD.
+
 Encima de / Debajo de un objeto no se ofrece: IngeCAD sólo sabe «debajo de
 todo», «normal» y «encima de todo».
 """
 from __future__ import annotations
 
+import contextvars
 from types import SimpleNamespace
 
 from . import modulos
@@ -328,21 +339,165 @@ def en_orden_de_dibujo(msp, entidades) -> list:
     return [e for _i, e in sorted(enumerate(lista), key=clave)]
 
 
+#: Lo que la pantalla de IngeCAD pinta en la tanda de rellenos (debajo de las
+#: líneas de su mismo grupo). Los textos no: en el papel van encima.
+RELLENOS = frozenset({"HATCH", "MPOLYGON", "SOLID", "TRACE"})
+
+
+def _clase(entidad) -> int:
+    """0 = relleno (abajo), 1 = lo demás (arriba)."""
+    try:
+        return 0 if entidad.dxftype() in RELLENOS else 1
+    except Exception:  # noqa: BLE001
+        return 1
+
+
+def como_en_pantalla(layout, entidades) -> list:
+    """Las entidades de ``layout`` en el orden en que las pinta la pantalla de
+    IngeCAD (3.102.3, Fernando: «Sí, igualalo»): primero lo enviado al fondo,
+    después lo normal y al final lo traído al frente (los grupos de
+    core.draworder.order_groups); dentro de cada grupo, los rellenos debajo de
+    las líneas, y entre iguales, el orden de dibujo (la tabla, o el de creación).
+    La impresión pintaba cada objeto encima del anterior: un sombreado hecho
+    después de las líneas las tapaba en el papel y en pantalla no."""
+    lista = list(entidades)
+    try:
+        tabla = dict(layout.get_redraw_order())
+    except Exception:  # noqa: BLE001
+        tabla = {}
+    lo = hi = None
+    if tabla:
+        naturales = []
+        for e in layout:
+            try:
+                naturales.append(int(e.dxf.handle, 16))
+            except Exception:  # noqa: BLE001
+                pass
+        if naturales:
+            lo, hi = min(naturales), max(naturales)
+
+    def clave(par):
+        i, e = par
+        try:
+            h = e.dxf.handle
+            s = int(tabla.get(h, h), 16)
+        except Exception:  # noqa: BLE001 -- sin identificador: donde estaba
+            return (0, _clase(e), -1, i)
+        grupo = 0
+        if lo is not None:
+            grupo = -1 if s < lo else (1 if s > hi else 0)
+        return (grupo, _clase(e), s, i)
+    return [e for _i, e in sorted(enumerate(lista), key=clave)]
+
+
 def _envolver_filtro(original):
     """filter_vp_entities de ezdxf: lo que dibuja una ventana de la hoja, en el
-    orden de dibujo del modelo (vista previa, PDF e impresión lo pintan en ese
-    orden, uno encima del otro)."""
+    orden de la pantalla (vista previa, PDF e impresión lo pintan en ese
+    orden, uno encima del otro; 3.102.1 el orden de dibujo, 3.102.3 también
+    los rellenos debajo de las líneas)."""
     def filter_vp_entities(msp, limits, bbox_cache=None):
         entidades = original(msp, limits, bbox_cache)
         if not activo():
             return entidades
-        return iter(en_orden_de_dibujo(msp, entidades))
+        return iter(como_en_pantalla(msp, entidades))
     filter_vp_entities._puente_original = original
     filter_vp_entities._puente_fabrica = _envolver_filtro
     return filter_vp_entities
 
 
+#: La hoja que ezdxf está por pintar (su primer draw_entities es la hoja
+#: misma) y si se está pintando el interior de un bloque (3.102.3).
+_HOJA = contextvars.ContextVar("geocad_orden_hoja", default=None)
+_EN_BLOQUE = contextvars.ContextVar("geocad_orden_bloque", default=False)
+
+
+def _envolver_draw_layout(original):
+    """draw_layout de ezdxf: en una hoja, lo dibujado sobre ella misma también
+    en el orden de la pantalla. Sólo hojas: el modelo va por sus ventanas
+    (filter_vp_entities) y la pantalla del modelo no paga el reordenamiento."""
+    def draw_layout(self, layout, *args, **kwargs):
+        if not (activo() and getattr(layout, "is_any_paperspace", False)):
+            return original(self, layout, *args, **kwargs)
+        marca = _HOJA.set(layout)
+        try:
+            return original(self, layout, *args, **kwargs)
+        finally:
+            _HOJA.reset(marca)
+    draw_layout._puente_original = original
+    draw_layout._puente_fabrica = _envolver_draw_layout
+    return draw_layout
+
+
+def _envolver_draw_entities(original):
+    def draw_entities(self, entities, *args, **kwargs):
+        hoja = _HOJA.get()
+        if hoja is None:
+            return original(self, entities, *args, **kwargs)
+        marca = _HOJA.set(None)            # lo de adentro (bloques) ya no es la hoja
+        try:
+            if activo():
+                entities = como_en_pantalla(hoja, entities)
+            return original(self, entities, *args, **kwargs)
+        finally:
+            _HOJA.reset(marca)
+    draw_entities._puente_original = original
+    draw_entities._puente_fabrica = _envolver_draw_entities
+    return draw_entities
+
+
+def _envolver_compuesto(original):
+    """draw_composite_entity de ezdxf: mientras pinta un bloque, sus objetos
+    salen como en pantalla (ver _envolver_virtuales)."""
+    def draw_composite_entity(self, entity, properties):
+        marca = _EN_BLOQUE.set(True)
+        try:
+            return original(self, entity, properties)
+        finally:
+            _EN_BLOQUE.reset(marca)
+    draw_composite_entity._puente_original = original
+    draw_composite_entity._puente_fabrica = _envolver_compuesto
+    return draw_composite_entity
+
+
+def _envolver_virtuales(original):
+    """Insert.virtual_entities, sólo al pintar (vista previa, PDF, impresión y
+    la escena de la pantalla, donde el orden no cambia nada): un bloque con
+    tabla de orden propia sale en ese orden, como AutoCAD; sin tabla (lo
+    común), los rellenos primero y las líneas encima, como la pantalla. Las
+    copias no tienen identificador: el orden se decide acá. Fuera del pintado
+    (EXPLODE, medidas) queda el orden de creación."""
+    def virtual_entities(self, *args, **kwargs):
+        if not (_EN_BLOQUE.get() and activo()) or kwargs.get("redraw_order"):
+            return original(self, *args, **kwargs)
+        try:
+            con_tabla = bool(list(self.block().get_redraw_order()))
+        except Exception:  # noqa: BLE001
+            con_tabla = False
+        if con_tabla:
+            return original(self, *args, **dict(kwargs, redraw_order=True))
+        return iter(sorted(original(self, *args, **kwargs), key=_clase))
+    virtual_entities._puente_original = original
+    virtual_entities._puente_fabrica = _envolver_virtuales
+    return virtual_entities
+
+
+def _instalar_impresion() -> None:
+    """Hojas e interior de los bloques en el orden de la pantalla (3.102.3)."""
+    try:
+        from ezdxf.addons.drawing.frontend import UniversalFrontend
+        from ezdxf.entities import Insert
+    except Exception:  # noqa: BLE001
+        return
+    from .dibujo import envolver
+    for cls, nombre, fabrica in ((UniversalFrontend, "draw_layout", _envolver_draw_layout),
+                                 (UniversalFrontend, "draw_entities", _envolver_draw_entities),
+                                 (UniversalFrontend, "draw_composite_entity", _envolver_compuesto),
+                                 (Insert, "virtual_entities", _envolver_virtuales)):
+        envolver(cls, nombre, fabrica, reemplazar=True)
+
+
 def _instalar_hojas() -> None:
+    _instalar_impresion()
     for nombre_mod, nombre, fabrica in (("core.draworder", "order_groups", _envolver_grupos),
                                         ("ezdxf.addons.drawing.pipeline", "filter_vp_entities",
                                          _envolver_filtro)):

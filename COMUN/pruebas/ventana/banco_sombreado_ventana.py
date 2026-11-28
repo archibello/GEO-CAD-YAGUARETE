@@ -598,6 +598,45 @@ g0, n0 = grises_en_el_borde()
 ver("con el módulo Orden apagado se ve el problema (líneas encima del borde)", g0 > 20, f"gris {g0} / negro {n0}")
 mods.guardar("ingecad", {**mods.estado("ingecad"), "orden": True})
 
+print("7h. vista previa igual a la pantalla: en un bloque, la línea sobre el sólido hecho después (3.102.3)")
+blv = win.document.doc.blocks.new("VentanaBanco")
+blv.add_line((300, 5), (310, 5), dxfattribs={"color": 7, "lineweight": 50})   # la línea primero
+beige = blv.add_hatch(color=7)                                                  # el sólido al final
+beige.paths.add_polyline_path([(300, 0), (310, 0), (310, 10), (300, 10)], is_closed=True)
+beige.set_solid_fill(color=7)
+beige.rgb = (235, 221, 204)
+msp.add_blockref("VentanaBanco", (0, 0))
+hojab = win.document.doc.layouts.new("HojaBloque")
+vpb = hojab.add_viewport(center=(100, 100), size=(100, 100), view_center_point=(305, 5), view_height=12)
+vpb.dxf.status = 2
+
+
+def negros_sobre_beige():
+    """(píxeles negros, píxeles beige) en el centro de la ventana de la hoja."""
+    escena = pdf_out.build_graphics_scene(win.document, "HojaBloque")
+    img = QImage(400, 400, QImage.Format_RGB32); img.fill(QColor(255, 255, 255))
+    q = QPainter(img)
+    escena.render(q, QRectF(0, 0, 400, 400), QRectF(90.0, 90.0, 20.0, 20.0))
+    q.end()
+    negro = beige_ = 0
+    for i in range(0, 400, 2):
+        for j in range(0, 400):
+            c = img.pixelColor(i, j)
+            if c.red() < 60 and c.green() < 60:
+                negro += 1
+            elif abs(c.red() - 235) < 12 and abs(c.blue() - 204) < 12:
+                beige_ += 1
+    return negro, beige_
+
+
+nb, bb = negros_sobre_beige()
+ver("vista previa: la línea del bloque se ve sobre el sólido", nb > 200 and bb > 10000, f"negro {nb} / beige {bb}")
+mods.guardar("ingecad", {**mods.estado("ingecad"), "orden": False})
+nb0, bb0 = negros_sobre_beige()
+ver("con el módulo Orden apagado se ve el problema (el sólido tapa la línea)", nb0 < 20 and bb0 > 10000,
+    f"negro {nb0} / beige {bb0}")
+mods.guardar("ingecad", {**mods.estado("ingecad"), "orden": True})
+
 print("8. módulo apagado")
 mods.guardar("ingecad", {**mods.estado("ingecad"), "sombreado": False})
 d = HatchDialog(win, {"pattern": "SOLID", "scale": 1.0, "angle": 0.0, "color": 256})
