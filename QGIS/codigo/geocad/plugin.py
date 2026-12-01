@@ -47,7 +47,7 @@ VIEJOS = ("ingecad_puente",)          # Puente IngeCAD-QGIS 1.x
 #: las barras de GeoCAD que entran en Administrar botones (3.38.0), en su orden
 BARRAS_GEOCAD = ("DibujoCADToolbar", "EdicionCADToolbar", "TextoCADToolbar", "BloquesCADToolbar",
                  "PresentacionesCADToolbar", "CadLayersToolbar", "GeoCADToolbar")
-VERSION = "3.102.3"
+VERSION = "3.104.1"
 _MSG = {"info": Qgis.MessageLevel.Info, "ok": Qgis.MessageLevel.Success,
         "warn": Qgis.MessageLevel.Warning, "error": Qgis.MessageLevel.Critical}
 _YES = QMessageBox.StandardButton.Yes
@@ -144,6 +144,7 @@ class GeoCAD:
         self.pegar_lugar = None     # módulo «Pegar en el lugar»: Edición > Pegar en el lugar (3.66.0)
         self.imagen_base = None     # módulo «Imagen base»: barra en las composiciones (3.71.0)
         self.capa_seleccion = None  # módulo «Crear capa a partir de elementos seleccionados» (3.73.0)
+        self.recuperador = None     # RECUPERAR (3.104.0): la orden siempre; el disparo, su módulo
         self.espacios = None        # Ver > Herramientas GeoCAD y el espacio de cada una (3.72.0)
         self._espacios_pendiente = False
         self._cargando = False
@@ -159,6 +160,7 @@ class GeoCAD:
         self.menu = QMenu(MENU_TITLE, mw)
         self.menu.setObjectName("GeoCADMenu")
         self.menu.setStyleSheet(ESTILO_MENU)   # prueba de color (12/11/2026); los submenús lo heredan
+        self._sync_recuperar()
         self._build_menu()
         menubar = mw.menuBar()
         try:
@@ -215,6 +217,10 @@ class GeoCAD:
             self.menu.addSeparator()
             add("reload", "Recargar las capas que editó IngeCAD", self.reload_all)
             add("status", "Estado del puente...", self.show_status)
+        # 3.104.0 (Fernando): RECUPERAR también en el menú GeoCAD, y en el banco
+        self.menu.addSeparator()
+        from . import recuperar_qgis
+        add("recuperar", "Recuperar SHP dañado... (RECUPERAR)", self.recuperar_shp, recuperar_qgis.icono())
         # 3.60.7 (Fernando): sin los submenús Dibujo CAD y Capas CAD; sus comandos
         # quedan como bancos de respaldo en Administrar botones (_bancos)
         self._submenus = []
@@ -473,6 +479,29 @@ class GeoCAD:
         self._sync_pegar_lugar()
         self._sync_imagen_base()
         self._sync_capa_seleccion()
+        self._sync_recuperar()
+
+    def _sync_recuperar(self) -> None:
+        """RECUPERAR (3.104.0): la orden está siempre; el disparo al encontrar un
+        SHP dañado, según el módulo «RECUPERAR: SHP dañados»."""
+        quiere = modulos.activo(PROGRAMA, "recuperar_shp")
+        if self.recuperador is None:
+            try:
+                from .recuperar_qgis import RecuperadorQgis
+                self.recuperador = RecuperadorQgis(self.iface, quiere)
+            except Exception as exc:  # noqa: BLE001
+                self.recuperador = None
+                self._bar(f"No se pudo iniciar RECUPERAR: {type(exc).__name__}: {exc}", "warn", 10)
+        elif quiere:
+            self.recuperador.encender()
+        else:
+            self.recuperador.apagar()
+
+    def recuperar_shp(self) -> None:
+        if self.recuperador is None:
+            self._sync_recuperar()
+        if self.recuperador is not None:
+            self.recuperador.elegir()
 
     def _sync_capa_seleccion(self) -> None:
         """Crear capa a partir de elementos seleccionados, según su módulo."""
@@ -606,6 +635,9 @@ class GeoCAD:
         self._quitar_pegar_lugar()
         self._quitar_imagen_base()
         self._quitar_capa_seleccion()
+        if self.recuperador is not None:
+            self.recuperador.unload()
+            self.recuperador = None
         from . import googleearth_qgis
         googleearth_qgis.apagar()
         if self.subs is not None:

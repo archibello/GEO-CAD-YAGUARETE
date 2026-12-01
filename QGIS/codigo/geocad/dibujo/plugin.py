@@ -85,6 +85,18 @@ def _icon(name):
     return QIcon(os.path.join(ICON_DIR, name + '.svg'))
 
 
+
+def _recuperar_shp():
+    """RECUPERAR desde la línea de comandos (3.104.0): la orden del complemento."""
+    from qgis.utils import plugins
+    for p in plugins.values():
+        if hasattr(p, "recuperar_shp") and hasattr(p, "recuperador"):
+            p.recuperar_shp()
+            return
+    from qgis.utils import iface
+    from ..recuperar_qgis import RecuperadorQgis
+    RecuperadorQgis(iface, automatico=False).elegir()
+
 class DibujoCADPlugin:
     def __init__(self, iface):
         self.iface = iface
@@ -244,6 +256,10 @@ class DibujoCADPlugin:
                                       lambda: self.cmdline.set_theme('dark' if self.cmdline.theme == 'light' else 'light'),
                                       title='FONDOLC', group='dibujo',
                                       description='Línea de comandos: fondo claro (AutoCAD) u oscuro'))
+        self.mgr.register(CommandSpec('RECUPERAR', ('RECUPERAR', 'RECOVERSHP', 'GEORECOVERSHP'),
+                                      _recuperar_shp, title='RECUPERAR', group='dibujo',
+                                      description='Rescata lo que queda de un SHP dañado en una copia '
+                                                  'con informe; el original no se toca (3.104.0)'))
         self.a_cmd = self._action('cmdline', 'Línea de comandos (Ctrl+9)', self.cmdline.setVisible,
                                   checkable=True)
         self.a_cmd.setShortcut('Ctrl+9')

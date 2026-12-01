@@ -21,7 +21,7 @@ TEMAS = {
     "SELECT": "seleccion", "GEOFILTER": "seleccion",
     "GEOPREVIEW": "impresion", "GEOPLOTSTYLES": "impresion", "GEOSHEETGRID": "impresion",
     "GEOPASTETABLE": "tablas", "GEOPASTEIMAGE": "tablas",
-    "GEOCRS": "intercambio", "GEOREPROJECT": "intercambio", "GEOIMPORTSHP": "intercambio",
+    "GEOCRS": "intercambio", "GEOREPROJECT": "intercambio", "GEOIMPORTSHP": "intercambio", "GEORECOVERSHP": "intercambio",
     "GEOEXPORTSHP": "intercambio", "GEOEXPORTKML": "intercambio",
     "GEOIMPORTKML": "intercambio",
     "GEODIMSETUP": "cotas", "DIMLINEAR": "cotas", "DIMALIGNED": "cotas", "DIMANGULAR": "cotas",

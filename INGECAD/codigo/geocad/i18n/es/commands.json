@@ -141,6 +141,9 @@
   "GEOIMPORTSHP": {
     "name": "IMPORTARSHP"
   },
+  "GEORECOVERSHP": {
+    "name": "RECUPERAR"
+  },
   "GEOEXPORTSHP": {
     "name": "EXPORTARSHP"
   },

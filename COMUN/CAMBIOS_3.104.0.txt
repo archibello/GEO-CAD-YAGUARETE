@@ -1,0 +1,60 @@
+GeoCAD - versión 3.104.0
+========================
+QGIS: RECUPERAR, con los mismos preceptos que en IngeCAD, y se dispara solo
+al encontrar un SHP dañado.
+
+Por qué
+   (Fernando, 01/12/2026, después de probar la 3.103.1 en IngeCAD: «PERFECTO».)
+   «ARMAR VERSIÓN DE RECUPERACIÓN PARA QUE FUNCIONE EN QGIS, SIGUIENDO LOS
+   MISMOS PRECEPTOS Y DISPARANDO EL PROCEDIMIENTO AL ENCONTRAR UN ARCHIVO
+   DAÑADO».
+
+Los mismos preceptos que en IngeCAD
+   - El original NUNCA se toca: la copia va al lado, <nombre>_recuperado, con
+     su informe <nombre>_recuperado.txt. Es el mismo recuperador: recuperar.py
+     y shpio.py pasan al núcleo común y los usan los dos programas.
+   - Lo que revierte: nombres con otras mayúsculas, huecos o basura entre
+     registros, .shx faltante o roto, cabecera rota, .shp o .dbf cortadas,
+     tabla desalineada o faltante. Un archivo de 0 bytes: sólo se avisa.
+   - Ventanita de avance (leer, barrer, tabla, escribir) con Cancelar
+     mientras barre: no se escribe nada.
+   - Al terminar, el «Informe de RECUPERAR»: el resumen, lo que se encontró y
+     lo que se perdió en cada archivo, «Abrir la carpeta» y «Agregar al
+     proyecto».
+
+Cuándo se dispara solo (módulo «RECUPERAR: SHP dañados», prendido de fábrica,
+se apaga en GeoCAD > Módulos)
+   1. Al arrastrar un .shp dañado sobre QGIS: lo toma GeoCAD antes que QGIS.
+      Uno sano lo abre QGIS como siempre.
+   2. Cuando QGIS avisa que un .shp «no es un origen de datos válido o
+      reconocido» (Agregar capa, el Navegador, doble clic...).
+   3. Al abrir un proyecto con capas .shp que no cargan: con «Agregar al
+      proyecto» la capa pasa a apuntar a la copia, con su nombre y su estilo.
+      El proyecto no se guarda solo.
+   4. Una revisión rápida (sólo cabeceras y tamaños: no demora) de cada .shp
+      que entra: si QGIS lo abrió a medias (por ejemplo, sin la tabla porque
+      la .dbf tiene otras mayúsculas, o cortado), avisa. La capa recién
+      agregada pasa a la copia.
+   En todos los casos pregunta antes («Recuperar» / «Ahora no»); con «Ahora
+   no» no se escribe nada y ese archivo no se vuelve a preguntar en la
+   sesión. Un vacío no pregunta: muestra el informe.
+
+La orden RECUPERAR
+   - Menú GeoCAD > Recuperar SHP dañado... (RECUPERAR).
+   - Administrar Herramientas, banco «Coordenadas e intercambio».
+   - La línea de comandos de Dibujo: RECUPERAR (también RECOVERSHP).
+   Se eligen uno o varios; al final, el informe con «Agregar al proyecto».
+   Con el módulo apagado la orden sigue.
+
+Pruebas
+   test_recuperar 11c (la revisión rápida). Banco nuevo con la aplicación QGIS
+   real, banco_recuperar_qgis_real: 30 casos (menú y banco, sin .shx, a
+   medias, arrastrar dañado y sano, proyecto con capa rota, vacío, «Ahora
+   no», módulo apagado, la orden, avance y Cancelar, línea de comandos),
+   TODO OK con QGIS 4.4.0 (Flatpak) y 3.40.15 (Debian). QGIS 3.28.9 LTS
+   (Flatpak) no corre sin pantalla en este equipo ni un guion mínimo (se
+   cierra con la señal 11): no se pudo probar ahí. test_modulos,
+   test_submodulos y el QGIS falso de las pruebas al día con el módulo nuevo.
+
+A probar por Fernando: RQ1-RQ5 en 02_PRUEBAS_MANUALES.txt (con la carpeta
+Pruebas_RECUPERAR).

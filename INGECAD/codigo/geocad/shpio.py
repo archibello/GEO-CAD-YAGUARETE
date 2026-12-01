@@ -61,13 +61,36 @@ def sidecars(shp_path) -> dict[str, Path]:
     """Las rutas de .shp .shx .dbf .prj .cpg respetando mayúsculas."""
     shp = Path(shp_path)
     out = {}
+    otros = None
     for ext in ("shp", "shx", "dbf", "prj", "cpg", "qix", "sbn", "sbx", "qmd"):
         found = None
         for cand in (shp.with_suffix("." + ext), shp.with_suffix("." + ext.upper())):
             if cand.exists():
                 found = cand
                 break
+        if found is None:
+            # 3.103.0: el nombre con otras mayúsculas (sección_05.shp con
+            # Sección_05.dbf, de Windows): se busca sin distinguirlas
+            if otros is None:
+                otros = _por_nombre(shp)
+            found = otros.get(ext)
         out[ext] = found if found is not None else shp.with_suffix("." + ext)
+    return out
+
+
+def _por_nombre(shp: Path) -> dict:
+    import unicodedata
+
+    def clave(t):
+        return unicodedata.normalize("NFC", t).casefold()
+
+    base, out = clave(shp.stem), {}
+    try:
+        for p in sorted(shp.parent.iterdir()):
+            if clave(p.stem) == base and p.suffix and p.is_file():
+                out.setdefault(p.suffix[1:].lower(), p)
+    except OSError:
+        pass
     return out
 
 

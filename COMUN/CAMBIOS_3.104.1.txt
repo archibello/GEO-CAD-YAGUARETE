@@ -1,0 +1,38 @@
+GeoCAD - versión 3.104.1
+========================
+Manual: las herramientas de imágenes y el Sombreado Custom, con capturas.
+El código es el de la 3.104.0.
+
+El pedido
+   (Fernando, 01/12/2026: «agregar al manual de usuario, tanto de IngeCAD
+   como de QGIS, todos estos elementos gráficos para que sean más
+   entretenidos», después de armar las presentaciones de GEORREF,
+   LIMPIARPLANO y Fondos transparentes.)
+
+Manual de IngeCAD (manual/03_ingecad.md)
+   - «El Sombreado Custom, en imágenes» (2.4): la categoría Custom, la
+     ventana, Elegir islas, las islas a la distancia, STRETCH y TRIM.
+   - «LIMPIARPLANO: un plano viejo, legible con un clic» (2.6): para qué
+     sirve, dónde está, paso a paso; antes y después de un plano de 1958 y
+     la captura en IngeCAD.
+   - GEORREF: la captura de los pares (paso 2) y la tabla de puntos (paso 3,
+     Helmert 3,64 m frente a Proyectiva 1,81 m); el resultado final con
+     fondo transparente reemplaza la imagen que estaba fuera de manual/.
+   - «ASPECTOIMAGEN: fondo transparente, líneas de un color»: la ventana y
+     el plano en rojo sobre el parcelario.
+
+Manual de QGIS (manual/02_qgis.md)
+   - «Planos escaneados: limpiar, ubicar y ver debajo» (1.3): LIMPIARPLANO
+     en QGIS, la tabla de GEORREF y el plano sin papel sobre Google
+     Satellite, con para qué sirve verlo sobre la imagen satelital.
+
+Imágenes
+   15 nuevas en manual/imagenes (webp, ~1,5 MB). En las capturas se tapó o
+   se recortó toda ruta del equipo (la ruta de «Imagen rehecha en» de la
+   tabla de GEORREF y la línea de comandos donde aparecía).
+
+PDF
+   manual/Manual_GEO-CAD-YAGUARETE.pdf rearmado: 63 páginas.
+
+A probar por Fernando: abrir el PDF y mirar las secciones nuevas (páginas
+13, 36, 42 y 45).

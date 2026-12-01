@@ -47,7 +47,8 @@ DEFECTO = {
         ("Yaguá Select", ("SELECT", "GEOFILTER")),
         ("Yaguá Tablas", ("SHPTABLE", "SHPQUERY", "SHPSPATIAL", "GEOPASTETABLE")),
         ("Yaguá interacción", (
-            "GEOIMPORTSHP", "GEOEXPORTSHP", "GEOEXPORTKML", "GEOIMPORTKML", "QGISEXPORT",)),
+            "GEOIMPORTSHP", "GEORECOVERSHP", "GEOEXPORTSHP", "GEOEXPORTKML", "GEOIMPORTKML",
+            "QGISEXPORT",)),
         ("Yaguá Edición", (
             "GEODRAWFRONT", "GEODRAWBACK", "STRETCH", "BREAKATPOINT", "CHAMFER", "FILLET",
             "MATCHPROP",)),
@@ -144,7 +145,7 @@ TEMA_BANCO = {
             "SHPQUERY", "SHPSPATIAL", "SHPINFO", "SHPATTR", "SHPLABEL", "SHPLABELOFF",
             "SHPTHEME", "SHPTHEMEOFF", "GEOPASTETABLE"),
         "Coordenadas e intercambio": (
-            "GEOCRS", "GEOREPROJECT", "GEOIMPORTSHP", "GEOIMPORTKML", "GEOEXPORTSHP",
+            "GEOCRS", "GEOREPROJECT", "GEOIMPORTSHP", "GEORECOVERSHP", "GEOIMPORTKML", "GEOEXPORTSHP",
             "GEOEXPORTKML", "QGISEXPORT"),
         "Impresión": ("GEOPLOTSTYLES", "GEOPREVIEW", "GEOSHEETGRID"),
         "Google Earth": ("GEOEARTHOPEN", "GEOEARTHCAPTURE", "GEOEARTHSETUP", "GEOEARTHMANUAL"),
@@ -183,7 +184,7 @@ TEMA_BANCO = {
             "capas:layoff", "capas:layfrz", "capas:laylck", "capas:layulk", "capas:layon",
             "capas:laythw", "capas:lwdisplay", "geocad:capaseleccion"),
         "Datos SIG y tablas": ("geocad:copiartabla", "geocad:pegartabla"),
-        "Coordenadas e intercambio": ("puente:send", "geocad:reload", "geocad:status"),
+        "Coordenadas e intercambio": ("puente:send", "geocad:reload", "geocad:status", "geocad:recuperar"),
         "Impresión": ("dibujo:plot", "dibujo:layout", "dibujo:mview"),
         "Google Earth": (
             "geocad:ge_abrir", "geocad:ge_capturar", "geocad:ge_configurar",

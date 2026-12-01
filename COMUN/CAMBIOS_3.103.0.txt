@@ -1,0 +1,70 @@
+GeoCAD - versión 3.103.0
+========================
+IngeCAD: RECUPERAR rescata lo que queda de un shapefile dañado, en una copia
+nueva con un informe de lo que se perdió. Arranca sola cuando IMPORTARSHP no
+puede leer un SHP.
+
+Por qué
+   (Fernando, 01/12/2026.) IMPORTARSHP decía «no se pueden leer Sección_20.shp:
+   la .shp no tiene cabecera de shapefile» con las secciones catastrales de
+   Posadas. Fernando: «en vez de reemplazarlos, me gustaría que intentes
+   recuperarlos, aunque esto signifique perder información», con una opción
+   llamada RECUPERAR; «yo recomiendo que se dispare cuando un SHP no
+   responde»; «si el proceso es lento agregar la barra de avance».
+
+Qué pasaba con las secciones de Posadas
+   - Las 26 secciones (.shp, .shx, .dbf, .prj y hasta dos .dwg) pesaban
+     0 bytes. Todos los archivos de esa carpeta se crearon el 23/06/2025 a las
+     18:25, en el mismo segundo, con sus fechas viejas: una copia o
+     restauración que salió mal. No fue IngeCAD: GeoCAD sólo lee los SHP.
+     Un archivo de 0 bytes no tiene nada adentro: RECUPERAR sólo lo avisa.
+   - De paso, en las copias sanas: «sección_05.shp» con minúscula y
+     «Sección_05.dbf» con mayúscula (en Windows anda; en Linux IMPORTARSHP no
+     encontraba la tabla), y secciones con huecos entre registros (de
+     ArcView), que otros programas no leían de corrido.
+
+Qué hace RECUPERAR (barra y menú GeoCAD > Import; también se escribe
+RECUPERAR o RECOVERSHP)
+   Se elige uno o varios shapefiles. Para cada uno:
+     - El original NUNCA se toca.
+     - Si está sano, lo dice y no escribe nada.
+     - Si está vacío (0 bytes), lo dice y no escribe nada.
+     - Si tiene daños, escribe al lado <nombre>_recuperado (.shp, .shx, .dbf y
+       el .prj y .cpg si estaban) y <nombre>_recuperado.txt con lo que encontró
+       y lo que se perdió. Si ya hay una copia, la nueva es _recuperado_2.
+     - Al final ofrece importar las copias.
+   Lo que revierte:
+     - .shx o .dbf con otras mayúsculas en el nombre: las encuentra.
+     - Huecos o basura entre registros: lee por el .shx y además barre la
+       .shp buscando registros enteros; la copia queda sin huecos.
+     - .shx faltante, vacío o roto: lo rearma barriendo la .shp.
+     - Cabecera de la .shp rota: deduce el tipo de los registros.
+     - .shp o .dbf cortadas: quedan los registros enteros.
+     - Tabla desalineada: cada fila va con la geometría de su número; una
+       geometría sin fila queda con la fila en blanco, una fila sin geometría
+       queda con la geometría vacía. No se tira ningún dato que quede.
+     - .dbf faltante o ilegible: arma una tabla con el número de cada objeto
+       (ID).
+   Las geometrías y filas rescatadas son las del original, byte por byte.
+
+IMPORTARSHP
+   - Encuentra el .shx y la .dbf aunque el nombre cambie de mayúsculas.
+   - Si un SHP no se puede leer, lo analiza: si está vacío lo avisa; si se
+     puede rescatar algo, pregunta «Recuperar e importar» y lo recuperado
+     entra en la misma importación con los demás.
+
+Barra de avance
+   Con archivos grandes o muy dañados (barrer 1 MB de basura lleva medio
+   segundo), la ventanita de avance muestra las etapas (leer, barrer, tabla,
+   escribir). Aparece sólo si pasa de 0,4 s. Cancelar mientras barre: no se
+   escribe nada.
+
+Pruebas
+   test_recuperar (12 casos: sano, vacío, mayúsculas, huecos, sin .shx,
+   cabecera rota, .shp y .dbf cortadas, sin .dbf, sólo tabla, avance y
+   Cancelar, registro de la orden). test_modulos y test_importarkml al día
+   con el botón nuevo. Probado además con las copias reales de Posadas
+   (2010 y 2015, con huecos y con mayúsculas cambiadas): todas se rescatan
+   enteras y la copia la leen IMPORTARSHP y pyshp.
+
+A probar por Fernando: REC1-REC4 en 02_PRUEBAS_MANUALES.txt.

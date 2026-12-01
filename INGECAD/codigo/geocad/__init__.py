@@ -54,7 +54,7 @@ from .tools import TOOL_CLASSES
 
 PLUGIN_ID = "geocad"
 PROGRAMA = "ingecad"
-VERSION = "3.102.3"
+VERSION = "3.104.1"
 ICONS = Path(__file__).parent / "iconos"
 
 
@@ -310,11 +310,14 @@ def construir_spec(completo: bool = False) -> PluginSpec:
     if est["intercambio"]:
         commands.update(intercambio.COMMANDS)
         aliases.update({"MAPCSASSIGN": "GEOCRS", "MAPIMPORT": "GEOIMPORTSHP",
-                        "MAPEXPORT": "GEOEXPORTSHP"})
+                        "MAPEXPORT": "GEOEXPORTSHP",
+                        # 3.103.0: RECUPERAR (shapefile dañado)
+                        "RECOVERSHP": "GEORECOVERSHP"})
         toolbar += [
             ToolbarItem("Coordinate system of the drawing (GEOCRS)", "GEOCRS", _icon("sistema")),
             ToolbarItem("Reproject drawing (REPROJECT)", "GEOREPROJECT", _icon("reproyectar")),
             ToolbarItem("Import SHP (IMPORTSHP)", "GEOIMPORTSHP", _icon("importar_shp")),
+            ToolbarItem("Recover damaged SHP (RECUPERAR)", "GEORECOVERSHP", _icon("recuperar_shp")),
             ToolbarItem("Export SHP (EXPORTSHP)", "GEOEXPORTSHP", _icon("exportar_shp")),
             ToolbarItem("Export KML / KMZ for Google Earth (EXPORTKML)", "GEOEXPORTKML",
                         _icon("exportar_kml")),
@@ -392,6 +395,7 @@ def construir_spec(completo: bool = False) -> PluginSpec:
             )),
             Submenu("Import", (
                 MenuItem("Import SHP... (IMPORTSHP)", "GEOIMPORTSHP", _icon("importar_shp")),
+                MenuItem("Recover damaged SHP... (RECUPERAR)", "GEORECOVERSHP", _icon("recuperar_shp")),
                 MenuItem("KML / KMZ... (IMPORTKML)", "GEOIMPORTKML", _icon("importar_kml")),
             )),
             Submenu("Export", (
@@ -500,7 +504,7 @@ def construir_spec(completo: bool = False) -> PluginSpec:
     return PluginSpec(
         id=PLUGIN_ID,
         name="GeoCAD Yaguareté",
-        version="3.102.3",
+        version="3.104.1",
         description="GIS to CAD and CAD to GIS with QGIS: edit GeoPackage and shapefile layers with CAD tools, with backup and conflict checks. Modules are chosen at install time.",
         tools=tools,
         commands=commands,

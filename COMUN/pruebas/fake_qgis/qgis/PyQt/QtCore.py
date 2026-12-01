@@ -9,6 +9,7 @@ class QTimer:
     shots = []
     def __init__(self, *a): self.timeout = _Sig()
     def setInterval(self, ms): pass
+    def setSingleShot(self, b): pass
     def start(self): pass
     def stop(self): pass
     @staticmethod

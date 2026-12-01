@@ -237,6 +237,29 @@ Quien viene de AutoCAD encuentra lo mismo, con los mismos nombres.
 | **Propiedades en masa** | Ctrl+1 con muchos objetos: cambiar todos a la vez, largo y área totales. |
 | **Pegar en el lugar** | **PEGARORIG** (Ctrl+Alt+V): pega con sus mismas coordenadas, capa y color; también lo copiado en QGIS. Las capas que vienen de QGIS traen su color exacto; si después se les elige otro color en el panel Layers (o con -CAPA Color), queda el elegido. |
 
+![RUMBOS en IngeCAD: tres lados de 10 m a 90°, 90° y 270° desde el lindero azul; el SCP queda en su esquina, sin girar ni moverse al origen de la poligonal](imagenes/ingecad/ingecad_rumbos.webp)
+
+### El Sombreado Custom, en imágenes
+
+La categoría **Custom** aparece en la ventana Hatch de IngeCAD como una más:
+
+![La ventana Sombreado de IngeCAD con la categoría Custom en la lista](imagenes/ingecad/ingecad_hatch_custom_categoria.webp)
+
+![Custom elegida: líneas dobles, separación, origen, dirección y ángulo, color de fondo y grosor](imagenes/ingecad/ingecad_hatch_custom_ventana.webp)
+
+**Elegir islas** toma el espacio vacío con sus islas, aunque toque un borde;
+**Elegir objetos**, sólo el borde que se toca:
+
+![Elegir islas en la ventana Hatch: un clic en el espacio vacío toma el área con sus islas](imagenes/ingecad/ingecad_hatch_custom_islas.webp)
+
+![Las islas se reconocen a la distancia, aunque el cursor pase por encima de los polígonos](imagenes/ingecad/ingecad_hatch_custom_distancia.webp)
+
+Después de hecho, el sombreado se edita como cualquier objeto:
+
+![STRETCH sobre sombreados Custom: el de la ventana de captura se estira con su borde](imagenes/ingecad/ingecad_hatch_custom_stretch.webp)
+
+![TRIM sobre un sombreado Custom: el clic borra la parte donde se hizo y el resto queda con su diseño](imagenes/ingecad/ingecad_hatch_custom_trim.webp)
+
 ### Práctica 2.C — Una parcela por rumbos y una ochava
 
 1. **ANGREL** prendido. **POLILÍNEA** desde el mojón: el primer tramo con su
@@ -293,6 +316,32 @@ El marco de cada imagen se engancha con las referencias como en AutoCAD:
 
 ![Referencia «Punto medio» sobre el marco de un plano escaneado y girado](../imagenes/imagen_marco_referencias.webp)
 
+### LIMPIARPLANO: un plano viejo, legible con un clic
+
+**Para qué sirve:** los planos antiguos llegan escaneados con manchas de
+humedad, pliegues y papel gris. Subir el brillo o el contraste no alcanza:
+un umbral parejo vuelve negras las manchas o borra los textos débiles.
+LIMPIARPLANO mide cada trazo contra lo que lo rodea, así la tinta que pasa
+por encima de una mancha también queda.
+
+**Dónde está:** **GeoCAD Yaguareté > Limpiar plano antiguo escaneado** (también
+en la barra), u orden **LIMPIARPLANO**.
+
+**Paso a paso:**
+
+1. **LIMPIARPLANO** y un clic en la imagen.
+2. Si hay un sello o una firma tenue, dos esquinas alrededor: ahí limpia más
+   suave (**D** quita la última zona).
+3. **Enter**.
+
+**Qué tiene que pasar:** al lado queda una copia «_limpio.png», en gris y al
+doble de resolución, en el mismo lugar. El original no se toca; **U** lo
+deshace.
+
+![El mismo sector de un plano de mensura de 1958, antes y después de LIMPIARPLANO](imagenes/ingecad/limpiarplano_antes_despues.webp)
+
+![El plano original y la copia limpia, uno al lado del otro en IngeCAD](imagenes/ingecad/ingecad_limpiarplano.webp)
+
 ### GEORREF: un plano escaneado en su lugar
 
 **Para qué sirve:** llevar un plano escaneado o una foto a su lugar marcando
@@ -308,8 +357,17 @@ u orden **GEORREF**.
    de calles) y **punto de destino**, el mismo en el dibujo. Cada par es una
    flecha numerada; con los pares suficientes se ve punteado dónde va a
    quedar. **U** quita el último punto.
+
+   ![GEORREF en marcha: cada par es una flecha numerada del plano a la parcela; el marco punteado muestra dónde va a quedar y la línea de comandos, el error medio](imagenes/ingecad/ingecad_georref_pares.webp)
+
 3. **Enter** abre la **tabla de puntos**: residuo de cada par y **error
    medio**. Un par mal marcado salta a la vista: se apaga o se corrige.
+   Cambiar el método vuelve a calcular los residuos: en el ejemplo, Helmert
+   con cinco pares daba 3,64 m y Proyectiva con seis, 1,81 m (a escala
+   1:5000, menos de medio milímetro sobre el papel del plano).
+
+   ![La tabla de puntos: seis pares con su residuo, Proyectiva, error medio 1.813 y fondo transparente](imagenes/ingecad/ingecad_georref_tabla.webp)
+
 4. Elegir el método y **Transformar**:
 
 | Método | Pares mínimos | Cuándo |
@@ -325,7 +383,36 @@ transparente si el método rehace la imagen). Los puntos quedan en un
 **.points** que abre el Georreferenciador de QGIS, y QGIS abre la copia en su
 lugar. Un solo **U** lo deja como estaba.
 
-![El plano escaneado ya en su lugar, sobre las parcelas](../imagenes/georref_4_resultado.webp)
+![El plano escaneado ya en su lugar, con fondo transparente: las parcelas caen sobre los lotes del plano](imagenes/ingecad/ingecad_georref_resultado.webp)
+
+### ASPECTOIMAGEN: fondo transparente, líneas de un color
+
+**Para qué sirve:** un plano escaneado tapa el dibujo con su papel blanco, y
+su tinta negra se confunde con las líneas. Con el fondo transparente y las
+líneas de un color, el plano queda debajo y el dibujo encima: las
+diferencias con el parcelario actual saltan a la vista.
+
+**Dónde está:** **GeoCAD Yaguareté > Aspecto de la imagen**, u orden
+**ASPECTOIMAGEN**.
+
+**Paso a paso:**
+
+1. **ASPECTOIMAGEN** y un clic en la imagen.
+2. **Fondo transparente**, y **Blanco que se borra**: se sube si el papel es
+   amarillento o el escaneo quedó gris.
+3. **Líneas** como están, en negativo o **de un color** (rojo, por ejemplo);
+   **Opacidad** y **Contraste**; si hace falta, **Limpiar manchas** (marca en
+   rojo lo que se borra).
+4. Mirar la **vista previa** (con zoom) y **Aceptar**.
+
+![La ventana Aspecto de la imagen: fondo transparente, blanco que se borra, líneas rojas, contraste y la vista previa del plano](imagenes/ingecad/ingecad_aspectoimagen.webp)
+
+**Qué tiene que pasar:** el dibujo usa una copia PNG con su archivo de
+mundo; el original no se toca y **U** lo deshace. Para la entrega,
+**Entregar imagen final…** arma una imagen nueva, opaca y con fondo blanco;
+**Volver al original** devuelve la imagen a su archivo.
+
+![El mismo plano en rojo y sin papel: el parcelario se lee encima](imagenes/ingecad/ingecad_aspectoimagen_rojo.webp)
 
 ### Práctica 2.D — El plano viejo sobre la manzana
 
@@ -375,6 +462,7 @@ que le dan la escala, en el modelo o en el papel; o como **dibujo y textos**
 | Orden | Para qué |
 |---|---|
 | **IMPORTARSHP** | uno o varios SHP, llevados al sistema del dibujo, con sus atributos en cada objeto |
+| **RECUPERAR** | rescata lo que queda de un SHP dañado en una copia *nombre*\_recuperado, con un informe .txt de lo que se perdió; el original no se toca. Arranca sola cuando IMPORTARSHP no puede leer un SHP |
 | **EXPORTARSHP** | por capa y tipo, o por tipo con un campo LAYER, en el sistema del dibujo u otro, con .prj |
 | **IMPORTARKML** / **EXPORTARKML** | de y hacia Google Earth (capítulo 3); **Enviar a Google Earth…** (ABRIRGE) lo manda directo |
 | **Control de los DWG** | al guardar en DWG, las falsas alarmas conocidas de LibreDWG se descartan y lo que queda se explica en español |
@@ -392,6 +480,19 @@ que le dan la escala, en el modelo o en el papel; o como **dibujo y textos**
 **Qué tiene que pasar:** la línea de comandos dice «Importado: 107
 objeto(s) … El dibujo adoptó el sistema POSGAR 2007 / Argentina faja 6
 (EPSG:5348)», y la tabla queda en TABLASIG, lista para ROTULOSIG.
+
+**Si un SHP no se puede leer** (por ejemplo, el .shx o la .dbf tienen otras
+mayúsculas en el nombre, hay basura entre los registros, falta el .shx o el
+archivo quedó cortado), IMPORTARSHP ofrece **Recuperar e importar**: escribe
+al lado *nombre*\_recuperado.shp con todo lo que se pudo rescatar y
+*nombre*\_recuperado.txt con lo que se encontró y lo que se perdió, y lo
+importa con los demás. Al terminar muestra el **Informe de RECUPERAR**:
+cuántos se recuperaron, cuáles estaban sanos o vacíos y, de cada uno, lo
+que se encontró y lo que se perdió, con **Abrir la carpeta**. El original
+no se toca. Un archivo de **0 bytes** no
+tiene nada adentro: sólo se avisa (suele pasar cuando una copia sale mal;
+hay que buscar otra copia). **RECUPERAR** hace lo mismo sin importar, con
+uno o varios archivos.
 
 ![Las 14 manzanas del ejemplo importadas en IngeCAD](imagenes/ingecad/ingecad_ventana.webp)
 

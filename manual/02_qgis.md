@@ -163,6 +163,32 @@ horizontal y vertical; las referencias se prenden con **F3**.
 ángulo **interior** desde el tramo anterior, antihorario (180 = sigue
 derecho): como se mide en el terreno.
 
+### Planos escaneados: limpiar, ubicar y ver debajo
+
+Las tres herramientas de imágenes trabajan igual que en IngeCAD (capítulo 2,
+«Imágenes en el dibujo»): la misma tabla de GEORREF, la misma ventana de
+ASPECTOIMAGEN y la misma limpieza.
+
+**LIMPIARPLANO** saca las manchas de humedad y los pliegues de un plano
+antiguo y deja los textos legibles, con un clic:
+
+![El mismo sector de un plano de mensura de 1958, antes y después de LIMPIARPLANO](imagenes/ingecad/limpiarplano_antes_despues.webp)
+
+![LIMPIARPLANO en QGIS: el plano original y la copia limpia; la capa pasa a usar la copia en el mismo lugar](imagenes/qgis/qgis_limpiarplano.webp)
+
+**GEORREF** lo lleva a su lugar con pares de puntos; la tabla muestra el
+residuo de cada par y el error medio antes de transformar:
+
+![La tabla de puntos de GEORREF: seis pares con su residuo, Proyectiva, error medio 1.813 (la misma en IngeCAD y en QGIS)](imagenes/ingecad/ingecad_georref_tabla.webp)
+
+**ASPECTOIMAGEN** le saca el papel y pinta las líneas de un color. Sobre la
+imagen satelital, el plano deja ver el terreno de hoy: se compara lo que dice
+el plano con el monte, los caminos y los cultivos, se ven las diferencias
+(una calle que no se abrió, un camino corrido) y se ubican accesos y mojones
+antes de ir al campo.
+
+![El plano de mensura en rojo y sin papel sobre Google Satellite, con las parcelas en amarillo encima](imagenes/qgis/qgis_aspectoimagen_satelite.webp)
+
 ### RUMBOS: una mensura en QGIS
 
 **Para qué sirve:** cargar una poligonal de mensura tramo por tramo, con
@@ -375,6 +401,24 @@ espaciales: pega en la capa activa lo copiado (Ctrl+C) en QGIS **o en
 IngeCAD**, en sus mismas coordenadas, con su capa CAD, color, tipo y grosor.
 Lo copiado en QGIS con Ctrl+C queda listo para pegarlo en el lugar en
 IngeCAD. 🔁
+
+### Recuperar un SHP dañado (RECUPERAR)
+
+Cuando un shapefile llega dañado (falta el .shx, quedó cortado, la .dbf
+tiene otras mayúsculas en el nombre, la cabecera está rota…), GeoCAD lo
+detecta solo: al **arrastrarlo** sobre QGIS, cuando QGIS avisa que **no es
+un origen de datos válido**, al **abrir un proyecto** con esa capa, o si
+QGIS lo abrió **a medias** (por ejemplo, sin su tabla). Pregunta
+**Recuperar / Ahora no**: con Recuperar escribe al lado
+*nombre*\_recuperado.shp con todo lo que se pudo rescatar y muestra el
+**Informe de RECUPERAR** (lo encontrado y lo perdido en cada archivo, con
+**Abrir la carpeta**); **Agregar al proyecto** la suma como capa, o hace que
+la capa rota del proyecto apunte a la copia, con su nombre y su estilo. El
+original no se toca nunca, y un archivo de **0 bytes** sólo se avisa. La
+orden también está en el menú GeoCAD (**Recuperar SHP dañado…**), en
+Administrar Herramientas y en la línea de comandos (**RECUPERAR**). El
+disparo automático se apaga en GeoCAD > Módulos. Lo mismo hace IngeCAD con
+IMPORTARSHP (capítulo 2, 2.9).
 
 ## 1.9 Google Earth desde QGIS
 

@@ -123,6 +123,7 @@ DESCRIPCIONES = {
     "GEOCRS": "Declara en qué sistema de coordenadas está el dibujo (POSGAR, Campo Inchauspe, UTM, cualquier EPSG). No mueve nada.",
     "GEOREPROJECT": "Convierte las coordenadas del dibujo a otro sistema (PROJ) y lo deja declarado. Un U lo deshace.",
     "GEOIMPORTSHP": "Importa uno o varios shapefiles al dibujo, llevados a su sistema, con los atributos en cada objeto.",
+    "GEORECOVERSHP": "Rescata lo que queda de un shapefile dañado en una copia <nombre>_recuperado con un informe de lo que se perdió; el original no se toca. Arranca sola cuando IMPORTARSHP no puede leer un SHP.",
     "GEOEXPORTSHP": "Exporta lo elegido como shapefiles (por capa y tipo o por tipo con LAYER), con .prj, en el sistema que elija.",
     "GEOIMPORTKML": "Importa un KML o KMZ de Google Earth al sistema del dibujo: una capa por carpeta, colores, nombres como rótulos y datos extendidos como atributos.",
     "GEOEXPORTKML": "Exporta lo elegido a un KMZ para Google Earth (WGS 84): una carpeta por capa, colores, grosores, relleno y atributos.",

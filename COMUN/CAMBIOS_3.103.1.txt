@@ -1,0 +1,44 @@
+GeoCAD - versión 3.103.1
+========================
+IngeCAD: RECUPERAR muestra un informe al terminar, y ya no pierde un
+polígono cuando el shapefile trae dos iguales y hay que rearmar el .shx.
+
+El informe al terminar
+   (Fernando, 01/12/2026: «al terminar la recuperación entregar un informe».)
+   La 3.103.0 escribía <nombre>_recuperado.txt al lado, pero no lo mostraba.
+   Ahora, al terminar, se abre la ventana «Informe de RECUPERAR»:
+     - arriba, el resumen: «RECUPERAR — 2 recuperados, 1 sano, 1 vacío.»;
+     - por cada archivo, lo que se encontró y lo que se perdió (el mismo
+       texto del .txt), o por qué no se hizo nada (sano, vacío, cancelado);
+     - «Abrir la carpeta» abre la carpeta de las copias.
+   En RECUPERAR, la misma ventana trae «Importar al dibujo» (antes era una
+   pregunta aparte). En IMPORTARSHP, después de «Recuperar e importar» trae
+   «Seguir con la importación»; «Cerrar» importa sólo los que se podían leer.
+   Un SHP vacío también muestra el informe (antes, sólo la línea de comandos).
+
+Los polígonos repetidos
+   (01/12/2026, al preparar la carpeta Pruebas_RECUPERAR para REC2-REC4.)
+   Sección_20 de Posadas sin su .shx: la 3.103.0 la recuperaba con 2327
+   geometrías de 2328 e informaba «se perdió: la geometría de 1 objetos».
+   Fernando: «Sí, armá la 3.103.1».
+
+Qué pasaba
+   Sección_20 tiene dos polígonos idénticos, byte por byte. Al juntar lo que
+   señala el .shx con lo que encuentra barriendo la .shp, RECUPERAR
+   descartaba un registro barrido si ya tenía otro con el mismo contenido
+   (para no contar dos veces el mismo): el segundo de los iguales quedaba
+   sin dibujo, con su fila.
+
+Qué cambia
+   Se compara por el lugar donde empieza cada registro en la .shp, no por el
+   contenido: dos polígonos iguales son dos objetos. Sección_20 sin .shx sale
+   entera (2328 de 2328).
+
+Pruebas
+   test_recuperar 5b (dos polígonos iguales, sin .shx: quedan los dos) y 11b
+   (el informe conjunto); banco_recuperar_ventana con el informe en cada
+   camino (importar, RECUPERAR, Cancelar, un vacío solo).
+
+A probar por Fernando: REC2-REC5 en 02_PRUEBAS_MANUALES.txt (con la carpeta
+Pruebas_RECUPERAR; Sección_20 tiene que decir «2328 geometrías» y no
+informar pérdidas).

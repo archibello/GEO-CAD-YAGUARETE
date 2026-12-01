@@ -17,7 +17,7 @@ M = import_module("ingecad_plugin_geocad.modulos")
 cfg = import_module("ingecad_plugin_geocad.config")
 assert not M.elegido("ingecad") and not M.elegido("qgis")
 assert M.estado("ingecad") == {"puente": True, "datos": True, "boton_derecho": True, "empalme": True, "chaflan": True, "bloques": True, "texto": True, "estirar": True, "partir": True, "rumbos": True, "unir_poligonos": True, "sombreado": True, "orden": True, "uniones": True, "seleccion": True, "igualar": True, "georref": True, "propiedades": True, "papel": True, "impresion": True, "cotas": True, "tablas": True, "intercambio": True, "dwg": True, "googleearth": True, "referencias": True, "angulos_relativos": True, "teclado": True, "pegar_lugar": True, "agarres": True}
-assert M.estado("qgis") == {"puente": True, "dibujo": True, "bloques": True, "papel": False, "capas": False, "referencias": True, "tablas": True, "imagen_base": True, "googleearth": True, "teclado": True, "cursor_geocad": True, "apilados": True, "agarres": True, "boton_derecho": True, "pegar_lugar": True, "capa_seleccion": True}
+assert M.estado("qgis") == {"puente": True, "dibujo": True, "bloques": True, "papel": False, "capas": False, "referencias": True, "tablas": True, "imagen_base": True, "googleearth": True, "teclado": True, "cursor_geocad": True, "apilados": True, "agarres": True, "boton_derecho": True, "pegar_lugar": True, "capa_seleccion": True, "recuperar_shp": True}
 M.guardar("qgis", {"dibujo": False, "capas": False, "inventado": True})          # (Dibujo y Capas: test_submodulos)
 assert M.estado("qgis")["bloques"] is False                                      # Bloques necesita Dibujo
 assert "inventado" not in json.loads(M.archivo().read_text())["qgis"]
@@ -102,7 +102,7 @@ assert spec.toolbar and "SHPTABLE" in spec.tools and spec.name == "GeoCAD Yaguar
 # apagar Datos: sin barra, sin submenú, sin comandos de Datos; el Puente sigue
 Mi.guardar("ingecad", {"datos": False}); host.calls.clear(); P.aplicar_modulos(host)
 spec = mgr.loaded["geocad"].spec; todo = items(spec.menu)
-assert "SHPTABLE" not in todo and "SHPTABLE" not in spec.tools and [i.command for i in spec.toolbar] == ["SELECT", "GEOFILTER", "GEOHATCHCUSTOM", "GEODRAWFRONT", "GEODRAWBACK", "BLOCK", "INSERT", "GEOREFEDIT", "GEOBLOCKBASE", "GEODIMSETUP", "DIMLINEAR", "DIMALIGNED", "DIMANGULAR", "GEOPASTETABLE", "GEOPASTEIMAGE", "GEOPREVIEW", "GEOPLOTSTYLES", "GEOSHEETGRID", "GEOCRS", "GEOREPROJECT", "GEOIMPORTSHP", "GEOEXPORTSHP", "GEOEXPORTKML", "GEOIMPORTKML", "GEOPASTEORIG"]
+assert "SHPTABLE" not in todo and "SHPTABLE" not in spec.tools and [i.command for i in spec.toolbar] == ["SELECT", "GEOFILTER", "GEOHATCHCUSTOM", "GEODRAWFRONT", "GEODRAWBACK", "BLOCK", "INSERT", "GEOREFEDIT", "GEOBLOCKBASE", "GEODIMSETUP", "DIMLINEAR", "DIMALIGNED", "DIMANGULAR", "GEOPASTETABLE", "GEOPASTEIMAGE", "GEOPREVIEW", "GEOPLOTSTYLES", "GEOSHEETGRID", "GEOCRS", "GEOREPROJECT", "GEOIMPORTSHP", "GEORECOVERSHP", "GEOEXPORTSHP", "GEOEXPORTKML", "GEOIMPORTKML", "GEOPASTEORIG"]
 assert "SHPCONNECT" in spec.tools and mgr.is_active("geocad") and "menus_changed" in host.calls
 # apagar el Puente: queda sólo lo de GeoCAD (módulos, configuración, actualizar, acerca, dibujo)
 Mi.guardar("ingecad", {"puente": False}); P.aplicar_modulos(host)
@@ -183,7 +183,7 @@ QDialog.respuesta = 1
 est = real(sys.modules["qgis.PyQt.QtWidgets"], None, "qgis", False)
 # «tablas» (3.23.0) no estaba en lo guardado: módulo nuevo, se ofrece prendido
 assert est == {"puente": True, "dibujo": False, "bloques": False, "papel": False, "capas": False,
-              "referencias": True, "tablas": True, "imagen_base": True, "googleearth": True, "pegar_lugar": True, "capa_seleccion": True,
+              "referencias": True, "tablas": True, "imagen_base": True, "googleearth": True, "pegar_lugar": True, "capa_seleccion": True, "recuperar_shp": True,
               "teclado": False, "cursor_geocad": False, "apilados": False, "agarres": False, "boton_derecho": False}   # 3.59.0: nuevos, pero sin Dibujo no andan
 # Google Earth (3.33.0): su submenú con las tres entradas, sólo con el módulo
 sub_ge = [i for i in G.menu.items if getattr(i, "title", "") == "Google Earth"]
@@ -199,8 +199,8 @@ data = json.loads(Mq.archivo().read_text())
 data.pop("_vistos", None)
 data["qgis"] = {"puente": True, "dibujo": False, "capas": False}       # lo que guardó GeoCAD 2.0.0
 Mq.archivo().write_text(json.dumps(data))
-assert Mq.nuevos("qgis") == ["dibujo", "bloques", "boton_derecho", "teclado", "cursor_geocad", "apilados", "agarres", "papel", "capas", "referencias", "pegar_lugar", "capa_seleccion", "tablas", "imagen_base", "googleearth"]
-assert Mq.estado("qgis") == {"puente": True, "dibujo": True, "bloques": True, "papel": False, "capas": False, "referencias": True, "tablas": True, "imagen_base": True, "googleearth": True, "teclado": True, "cursor_geocad": True, "apilados": True, "agarres": True, "boton_derecho": True, "pegar_lugar": True, "capa_seleccion": True}
+assert Mq.nuevos("qgis") == ["dibujo", "bloques", "boton_derecho", "teclado", "cursor_geocad", "apilados", "agarres", "papel", "capas", "referencias", "pegar_lugar", "recuperar_shp", "capa_seleccion", "tablas", "imagen_base", "googleearth"]
+assert Mq.estado("qgis") == {"puente": True, "dibujo": True, "bloques": True, "papel": False, "capas": False, "referencias": True, "tablas": True, "imagen_base": True, "googleearth": True, "teclado": True, "cursor_geocad": True, "apilados": True, "agarres": True, "boton_derecho": True, "pegar_lugar": True, "capa_seleccion": True, "recuperar_shp": True}
 assert Mq.nuevos("ingecad") == ["empalme", "chaflan", "bloques", "texto", "estirar", "partir", "rumbos", "unir_poligonos", "sombreado", "georref", "orden", "uniones", "seleccion", "igualar", "propiedades", "papel", "impresion", "cotas", "tablas", "pegar_lugar", "intercambio", "dwg", "googleearth", "referencias", "teclado", "agarres"]  # Empalme (2.3), Partir (2.4), Orden (3.16), Selección (2.8), Propiedades (3.3), Papel (3.5), Impresión (3.7), Cotas (3.9), Estirar (3.12), Georref (3.18), Tablas (3.22), Intercambio (3.25), DWG (3.28.1), Google Earth (3.33), Teclado (3.59), Pegar en el lugar (3.66), Rumbos (3.87), Unir polígonos (3.96), Sombreado Custom (3.99)
 QDialog.abiertos.clear(); QDialog.respuesta = 0                          # Cancelar: quedan sus valores por defecto
 G._primer_inicio()

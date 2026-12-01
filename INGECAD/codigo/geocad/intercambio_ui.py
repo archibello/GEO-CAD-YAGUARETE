@@ -646,20 +646,25 @@ class ImportarDialog(QDialog):
         return op
 
 
-def importar(ctx) -> None:
-    rutas, _f = QFileDialog.getOpenFileNames(ctx.host, "Importar SHP", _inicio(), "Shapefile (*.shp)")
-    if not rutas:
-        return
-    rutas = [_host_path(r) for r in rutas]
-    _recordar(rutas[0])
+def importar(ctx, rutas=None) -> None:
+    if rutas is None:
+        rutas, _f = QFileDialog.getOpenFileNames(ctx.host, "Importar SHP", _inicio(),
+                                                 "Shapefile (*.shp *.SHP)")
+        if not rutas:
+            return
+        rutas = [_host_path(r) for r in rutas]
+        _recordar(rutas[0])
     vistas, malos = [], []
     for r in rutas:
         try:
             vistas.append(IX.ver_shp(r))
         except Exception as exc:  # noqa: BLE001 -- archivo dañado o incompleto
-            malos.append(f"{Path(r).name}: {exc}")
+            malos.append((r, exc))
     if malos:
-        ctx.echo("IMPORTARSHP: no se pueden leer " + "; ".join(malos) + ".")
+        ctx.echo("IMPORTARSHP: no se pueden leer "
+                 + "; ".join(f"{Path(r).name}: {exc}" for r, exc in malos) + ".")
+        # 3.103.0: un SHP que no responde dispara RECUPERAR (Fernando, 01/12/2026)
+        vistas += _recuperar_al_importar(ctx, [r for r, _e in malos])
     if not vistas:
         return
     doc = ctx.document.doc
@@ -700,6 +705,160 @@ def importar(ctx) -> None:
 
 
 # ================================================================== EXPORTARSHP
+# ================================================================== RECUPERAR (3.103.0)
+class InformeDialog(QDialog):
+    """El informe al terminar (3.103.1): lo encontrado y lo perdido en cada
+    archivo, con «Abrir la carpeta». ``seguir``: el texto del botón que sigue
+    (Importar...); sin él, sólo Cerrar. exec() devuelve True si se siguió."""
+
+    def __init__(self, texto: str, carpeta=None, seguir: str = "", parent=None) -> None:
+        super().__init__(parent)
+        from PySide6.QtWidgets import QPlainTextEdit
+        self.texto = texto
+        self.setWindowTitle("Informe de RECUPERAR")
+        self.resize(720, 480)
+        lay = QVBoxLayout(self)
+        caja = QPlainTextEdit(texto)
+        caja.setReadOnly(True)
+        caja.setLineWrapMode(QPlainTextEdit.WidgetWidth)
+        lay.addWidget(caja)
+        botones = QDialogButtonBox()
+        self.carpeta = carpeta
+        if carpeta is not None:
+            abrir = botones.addButton("Abrir la carpeta", QDialogButtonBox.ActionRole)
+            abrir.clicked.connect(self.abrir_carpeta)
+        if seguir:
+            botones.addButton(seguir, QDialogButtonBox.AcceptRole)
+            botones.addButton("Cerrar", QDialogButtonBox.RejectRole)
+        else:
+            botones.addButton("Cerrar", QDialogButtonBox.AcceptRole)
+        botones.accepted.connect(self.accept)
+        botones.rejected.connect(self.reject)
+        lay.addWidget(botones)
+
+    def abrir_carpeta(self) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.carpeta)))
+
+
+def _informe(ctx, resultados, seguir: str = "") -> bool:
+    """Muestra el informe; True si se apretó ``seguir``."""
+    from . import recuperar as R
+    if not resultados:
+        return False
+    carpeta = None
+    for r in resultados:
+        if isinstance(r, R.Recuperacion):
+            carpeta = (r.salida or r.original).parent
+            if r.salida:
+                break
+    dlg = InformeDialog(R.informe_conjunto(resultados), carpeta, seguir, ctx.host)
+    return bool(dlg.exec()) and bool(seguir)
+
+
+def _recuperar_uno(ctx, ruta):
+    """RECUPERAR de un archivo con la ventanita de avance. Devuelve la
+    Recuperacion, o un texto si se canceló o no se pudo escribir (el
+    original nunca se toca)."""
+    from . import avance as AV
+    from . import recuperar as R
+    try:
+        with AV.Avance(ctx.host, f"Recuperar SHP (RECUPERAR) — {Path(ruta).name}", etapas=4) as av:
+            r = R.recuperar(ruta, avance=av)
+    except AV.Cancelado:
+        texto = f"RECUPERAR cancelado: {Path(ruta).name} quedó como estaba; no se escribió nada."
+        ctx.echo(texto)
+        return texto
+    except OSError as exc:
+        texto = (f"RECUPERAR: no se pudo escribir la copia de {Path(ruta).name} ({exc}). "
+                 "El original no se tocó.")
+        ctx.echo(texto)
+        return texto
+    ctx.echo("RECUPERAR: " + r.resumen())
+    return r
+
+
+def _recuperar_al_importar(ctx, rutas) -> list:
+    """Un SHP que no responde en IMPORTARSHP dispara RECUPERAR (Fernando,
+    01/12/2026): primero se mira sin escribir; si hay algo que rescatar se
+    pregunta, y lo recuperado entra en la misma importación. Al terminar,
+    el informe (3.103.1)."""
+    from . import recuperar as R
+    vacios, rescatables = [], []
+    for r in rutas:
+        try:
+            a = R.recuperar(r, escribir=False)
+        except Exception:  # noqa: BLE001 -- ni para analizar
+            continue
+        if a.estado in ("vacio", "nada"):
+            vacios.append(a)
+        elif a.estado in ("recuperado", "sano"):
+            rescatables.append(r)
+    for a in vacios:
+        ctx.echo("RECUPERAR: " + a.resumen())
+    if not rescatables:
+        _informe(ctx, vacios)
+        return []
+    nombres = ", ".join(Path(r).name for r in rescatables)
+    caja = QMessageBox(QMessageBox.Question, TITULO,
+                       f"No se pueden leer: {nombres}.\n\nRECUPERAR puede rescatar lo que queda en "
+                       "una copia nueva al lado (<nombre>_recuperado, con un informe .txt de lo que "
+                       "se perdió). El original no se toca.\n\n¿Recuperar e importar la copia?",
+                       parent=ctx.host)
+    si = caja.addButton("Recuperar e importar", QMessageBox.AcceptRole)
+    caja.addButton("Seguir sin ellos", QMessageBox.RejectRole)
+    caja.exec()
+    if caja.clickedButton() is not si:
+        _informe(ctx, vacios)
+        return []
+    resultados = list(vacios)
+    destinos = []
+    for ruta in rescatables:
+        r = _recuperar_uno(ctx, ruta)
+        resultados.append(r)
+        if isinstance(r, R.Recuperacion):
+            destino = r.salida or (r.original if r.estado == "sano" else None)
+            if destino is not None:
+                destinos.append(destino)
+    if not _informe(ctx, resultados, "Seguir con la importación" if destinos else ""):
+        return []
+    vistas = []
+    for destino in destinos:
+        try:
+            vistas.append(IX.ver_shp(str(destino)))
+        except Exception as exc:  # noqa: BLE001
+            ctx.echo(f"IMPORTARSHP: tampoco se puede leer {Path(destino).name} ({exc}).")
+    return vistas
+
+
+def recuperar(ctx) -> None:
+    """RECUPERAR: elegir uno o varios shapefiles dañados, escribir las copias
+    recuperadas, ver el informe e importarlas si se quiere."""
+    from . import recuperar as R
+    rutas, _f = QFileDialog.getOpenFileNames(
+        ctx.host, "Recuperar SHP dañado", _inicio(),
+        "Shapefile (*.shp *.SHP *.dbf *.DBF *.shx *.SHX);;Todos (*)")
+    if not rutas:
+        return
+    rutas = [_host_path(r) for r in rutas]
+    _recordar(rutas[0])
+    vistos, resultados, salidas = set(), [], []
+    for ruta in rutas:
+        clave = str(Path(ruta).with_suffix("")).casefold()
+        if clave in vistos:        # .shp y .dbf del mismo: una sola vez
+            continue
+        vistos.add(clave)
+        r = _recuperar_uno(ctx, ruta)
+        resultados.append(r)
+        if isinstance(r, R.Recuperacion) and r.salida:
+            salidas.append(str(r.salida))
+    seguir = f"Importar {len(salidas)} al dibujo" if len(salidas) > 1 else (
+        "Importar al dibujo" if salidas else "")
+    if _informe(ctx, resultados, seguir) and salidas:
+        importar(ctx, salidas)
+
+
 class ExportarDialog(QDialog):
     def __init__(self, doc, n_sel: int, carpeta: str, nombre_base: str, parent=None) -> None:
         super().__init__(parent)

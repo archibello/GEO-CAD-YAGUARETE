@@ -1099,6 +1099,7 @@ COMMANDS = {
     "GEOCRS": _orden("SISTEMAGEO", "sistema"),
     "GEOREPROJECT": _orden("REPROYECTAR", "reproyectar"),
     "GEOIMPORTSHP": _orden("IMPORTARSHP", "importar"),
+    "GEORECOVERSHP": _orden("RECUPERAR", "recuperar"),
     "GEOEXPORTSHP": _orden("EXPORTARSHP", "exportar"),
     "GEOEXPORTKML": _orden("EXPORTARKML", "exportar_kml"),
     "GEOIMPORTKML": _orden("IMPORTARKML", "importar_kml"),

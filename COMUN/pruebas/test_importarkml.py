@@ -32,8 +32,8 @@ plugin = import_module("ingecad_plugin_geocad")
 spec = plugin.construir_spec()
 assert "GEOIMPORTKML" in spec.commands
 sub = {getattr(s, "label", ""): s for s in spec.menu}
-assert [i.command for i in sub["Import"].items] == ["GEOIMPORTSHP", "GEOIMPORTKML"]
-item = sub["Import"].items[1]
+assert [i.command for i in sub["Import"].items] == ["GEOIMPORTSHP", "GEORECOVERSHP", "GEOIMPORTKML"]
+item = sub["Import"].items[2]
 assert item.icon and Path(item.icon).exists() and Path(item.icon).name == "importar_kml.png"
 assert "GEOIMPORTKML" in {t.command for t in spec.toolbar}
 assert barra.TEMAS["GEOIMPORTKML"] == "intercambio"

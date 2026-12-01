@@ -284,6 +284,11 @@ CATALOGO = {
                "CAD (LAYER_CODE), color, tipo y grosor. Si el proyecto no tiene sistema de "
                "coordenadas toma el del dibujo. El Ctrl+C de QGIS deja lo copiado listo para "
                "pegarlo en el lugar en IngeCAD.", cambia_programa=True),
+        Modulo("recuperar_shp", "RECUPERAR: SHP dañados",
+               "Al arrastrar, agregar o abrir en un proyecto un SHP dañado (o que QGIS abre a "
+               "medias), ofrece rescatarlo en una copia <nombre>_recuperado con un informe de lo "
+               "que se perdió; el original no se toca. Apagado, la orden RECUPERAR sigue en el "
+               "menú GeoCAD.", cambia_programa=True),
         Modulo("capa_seleccion", "Crear capa a partir de elementos seleccionados",
                "En el menú Vectorial y en el clic derecho sobre la capa, antes de Duplicar capa: "
                "de cada capa elegida con selección sale una capa nueva, con su estilo, que "
