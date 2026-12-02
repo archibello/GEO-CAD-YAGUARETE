@@ -361,6 +361,41 @@ En la ventana de cada composición (barra de GeoCAD):
   ubicada con dos puntos.
 - **Copiar tabla**: copia una tabla de la composición con su formato.
 
+### Imagen base: la imagen satelital debajo del vectorial
+
+La imagen de teselas XYZ (Google Satellite y otras) a veces viene corrida
+unos metros respecto de las mensuras, y en la lámina las casas caen sobre
+los linderos. QGIS no deja correr una capa de teselas; **Imagen base** la
+corre sólo dentro de la composición, sin tocar las capas ni la imagen
+original. Son los tres botones de la barra GeoCAD de la composición:
+
+![Los tres botones de Imagen base en la barra de la composición: Desplazar, Bloquear y Guardar recorte](imagenes/qgis/qgis_imagen_base_botones.webp)
+
+**01 · Desplazar la imagen.** Se arrastra con el mouse sobre el mapa y sólo
+se mueve la imagen; las capas vectoriales quedan quietas. El botón derecho
+cancela el arrastre, Ctrl+Z lo deshace y Esc devuelve la imagen a sus
+coordenadas originales. Al primer arrastre el mapa se separa en dos, en el
+mismo lugar y del mismo tamaño: abajo «Imagen base de Mapa 1» con la imagen,
+arriba el mapa original con las capas.
+
+![Antes y después: a la izquierda la imagen corrida, con las casas sobre los linderos; a la derecha, deslizada, cada casa en su lote](imagenes/qgis/qgis_imagen_base_deslizar.webp)
+
+**02 · Bloquear la imagen en la posición lograda.** La deja fija; el
+corrimiento se guarda con el proyecto. La imagen sigue al mapa en escala,
+extensión, posición y giro. El mismo botón la destraba.
+
+**03 · Guardar una copia georreferenciada.** Guarda lo que se ve en la
+lámina, y un 25 % más de área alrededor, como **GeoTIFF** con la
+georreferencia lograda. Nace un archivo nuevo: la fuente no se toca.
+
+![Guardar imagen recortada: imagen_base_Mapa_1.tif en formato GeoTIFF](imagenes/qgis/qgis_imagen_base_guardar.webp)
+
+La copia se carga en QGIS como cualquier ráster y ya calza con el
+parcelario, para usarla cuando la necesites en otros planos, aun sin
+conexión.
+
+![La copia imagen_base_Mapa_1 cargada en QGIS sobre Google Satellite: dentro del recorte las casas calzan con los lotes](imagenes/qgis/qgis_imagen_base_copia.webp)
+
 ### Práctica 1.C — La lámina A3 de la manzana
 
 1. **PRESENTACION** → Nueva, «Manzana 12 A3».

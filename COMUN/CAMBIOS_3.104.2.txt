@@ -1,0 +1,31 @@
+GeoCAD - versión 3.104.2
+========================
+Manual: Imagen base de las presentaciones de QGIS, con capturas.
+El código es el de la 3.104.0.
+
+El pedido
+   (Fernando, 02/12/2026: «usar en el manual de usuario», después de armar
+   la presentación «Imagen base en QGIS» para redes con las capturas
+   «Deslizá tus imágenes satelitales por debajo del vectorial» y «Guardá
+   una copia georreferenciada».)
+
+Manual de QGIS (manual/02_qgis.md)
+   - «Imagen base: la imagen satelital debajo del vectorial» (1.6, después
+     de Herramientas de las presentaciones): para qué sirve y los tres
+     botones de la barra de la composición, paso a paso:
+       01 Desplazar la imagen: arrastre, botón derecho, Ctrl+Z y Esc; el
+          mapa se separa en dos («Imagen base de Mapa 1» debajo).
+       02 Bloquear la imagen en la posición lograda.
+       03 Guardar una copia georreferenciada: GeoTIFF con 25 % más de área;
+          la copia cargada en QGIS calza con el parcelario.
+
+Imágenes
+   4 nuevas en manual/imagenes/qgis (qgis_imagen_base_*.webp, ~410 kB): la
+   barra de tres botones, antes y después, Guardar imagen recortada y la
+   copia en QGIS. Las láminas se recortaron debajo de su título.
+
+PDF
+   manual/Manual_GEO-CAD-YAGUARETE.pdf rearmado: 64 páginas.
+
+A probar por Fernando: abrir el PDF y mirar la sección nueva (páginas 20
+y 21).
