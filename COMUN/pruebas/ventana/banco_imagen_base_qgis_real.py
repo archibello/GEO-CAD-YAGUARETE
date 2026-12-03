@@ -572,6 +572,97 @@ def correr():
     lay3.addLayoutItem(copia)
     check("la copia no tiene la imagen del original", IB.base_de(copia) is None)
 
+    # ---- Bloquear / Desbloquear ventanas de Dibujo respetan el par (3.104.3; Fernando, 03/12/2026:
+    # tras Desbloquear, el mapa de arriba volvía a pintar la imagen y tapaba la corrida)
+    from geocad.dibujo import paper as PP
+    lienzo = iface.mapCanvas()
+    b4 = IB.base_de(mapa4)
+    nombres = lambda m: [c.name() for c in m.layers()]  # noqa: E731
+    capas_f, capas_b = nombres(mapa4), nombres(b4)
+    corr4 = IB.corrimiento(IB._tupla(mapa4.extent()), IB._tupla(b4.extent()))
+    check("par de partida", capas_f == ["manzanas"] and len(capas_b) == 1 and b4.isLocked(), (capas_f, capas_b))
+
+    def par_intacto(que):
+        check(que + ": el mapa sigue sin la imagen", mapa4.keepLayerSet() and nombres(mapa4) == capas_f, nombres(mapa4))
+        check(que + ": la imagen conserva sus capas y su candado",
+              b4.keepLayerSet() and nombres(b4) == capas_b and b4.isLocked(), (nombres(b4), b4.isLocked()))
+        c = IB.corrimiento(IB._tupla(mapa4.extent()), IB._tupla(b4.extent()))
+        check(que + ": corrimiento intacto", cerca(c[0], corr4[0], 1e-3) and cerca(c[1], corr4[1], 1e-3), c)
+
+    PP.lock_layout(lay3, False, lienzo)
+    eventos()
+    par_intacto("desbloquear")
+    check("desbloquear: el mapa queda libre", not mapa4.isLocked())
+    PP.lock_layout(lay3, True, lienzo)
+    eventos()
+    par_intacto("bloquear")
+    check("bloquear: el mapa queda trabado", mapa4.isLocked())
+    check("bloquear: la presentación figura bloqueada", PP.is_layout_locked(lay3))
+    centro4 = mapa4.sceneBoundingRect().center()
+    par4 = mod.par_para_mover(d3, centro4)
+    check("ventana bloqueada: la imagen se sigue corriendo",
+          par4 is not None and par4[0].uuid() == mapa4.uuid() and par4[1].uuid() == b4.uuid())
+    copia.attemptMove(QgsLayoutPoint(220, 150))
+    copia.attemptResize(QgsLayoutSize(40, 30))
+    eventos()
+    check("ventana bloqueada sin par: no se separa",
+          mod.par_para_mover(d3, copia.sceneBoundingRect().center()) is None and IB.base_de(copia) is None)
+
+    # el par que dejó suelto o con todo una versión anterior se rearma al bloquear
+    mapa4.setKeepLayerSet(False)
+    b4.setKeepLayerSet(False)
+    b4.setLocked(False)
+    PP.lock_layout(lay3, True, lienzo)
+    eventos()
+    par_intacto("par suelto rearmado")
+    mapa4.setLayers(list(mapa4.layers()) + list(b4.layers()))     # Bloquear de la 3.104.2: todo en los dos
+    b4.setLayers(list(mapa4.layers()))
+    PP.lock_layout(lay3, False, lienzo)
+    eventos()
+    par_intacto("par con todo rearmado")
+
+    # ---- la pareja con las dos listas vacías (Mapa 3 de Fernando, 03/12/2026): la herramienta
+    # la rearma al primer clic con las capas visibles (3.104.4); sana, no anota nada en Deshacer
+    vis4 = [c.name() for c in prj.mapThemeCollection().masterVisibleLayers()]
+    i_img = [i for i, c in enumerate(prj.mapThemeCollection().masterVisibleLayers()) if IB.capa_es_imagen(c)][0]
+    esperado_f, esperado_b = vis4[:i_img], vis4[i_img:]
+    pila4 = lay3.undoStack().stack()
+    n_antes = pila4.count()
+    par4 = mod.par_para_mover(d3, centro4)
+    check("pareja sana: el clic no anota nada", par4 is not None and pila4.count() == n_antes, pila4.count() - n_antes)
+    mapa4.setKeepLayerSet(False)
+    mapa4.setLayers([])
+    b4.setLayers([])
+    b4.setLocked(False)
+    check("pareja vacía: no está sana", not IB.pareja_sana(mapa4, b4))
+    n_antes = pila4.count()      # destrabarla a mano anotó «Desbloquear elemento»
+    par4 = mod.par_para_mover(d3, centro4)
+    eventos()
+    check("pareja vacía: el clic la rearma", par4 is not None and IB.pareja_sana(mapa4, b4))
+    check("pareja vacía: el mapa con las vectoriales", nombres(mapa4) == esperado_f, (nombres(mapa4), esperado_f))
+    check("pareja vacía: la imagen con la imagen", nombres(b4) == esperado_b and b4.isLocked(), nombres(b4))
+    check("pareja vacía: rearmar es un paso de Deshacer", pila4.count() == n_antes + 1,
+          [pila4.text(k) for k in range(n_antes, pila4.count())])
+    pila4.undo()
+    eventos()
+    check("pareja vacía: Ctrl+Z la deja como estaba", not mapa4.keepLayerSet() and nombres(b4) == [], nombres(b4))
+    pila4.redo()
+    eventos()
+    check("pareja vacía: Rehacer la rearma", IB.pareja_sana(mapa4, b4))
+    corr_v = IB.corrimiento(IB._tupla(mapa4.extent()), IB._tupla(b4.extent()))
+    mod.aplicar_arrastre(d3, mapa4, b4, 6, 4)
+    eventos()
+    corr_w = IB.corrimiento(IB._tupla(mapa4.extent()), IB._tupla(b4.extent()))
+    check("pareja vacía: después se corre", abs(corr_w[0] - corr_v[0]) > 1e-3)
+    mapa4.setKeepLayerSet(False)
+    mapa4.setLayers([])
+    b4.setLayers([])
+    PP.lock_layout(lay3, False, lienzo)
+    eventos()
+    check("pareja vacía: Desbloquear ventanas también la rearma",
+          IB.pareja_sana(mapa4, b4) and nombres(mapa4) == esperado_f and nombres(b4) == esperado_b,
+          (nombres(mapa4), nombres(b4)))
+
     # ---- apagado no deja la barra
     mod.unload()
     eventos()

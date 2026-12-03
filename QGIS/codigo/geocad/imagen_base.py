@@ -52,6 +52,10 @@ PRIMERO = ("Arrastre sobre el mapa para correr la imagen; botón derecho cancela
 SIN_IMAGEN = "Ese mapa no muestra ninguna imagen (teselas XYZ o ráster)."
 SIN_MAPA = "Haga clic sobre un mapa, o elíjalo antes."
 BLOQUEADA = "La imagen está bloqueada: destrábela con el botón del candado para moverla."
+VENTANA_TRABADA = ("Esa ventana está bloqueada: desbloquéela (Desbloquear ventanas, o el candado "
+                   "en Elementos) para separar su imagen.")
+REARMADA = ("La imagen base de %s había perdido sus capas (el mapa pintaba la imagen encima): "
+            "se rearmó con las capas visibles. Ctrl+Z la deja como estaba.")
 SIN_PAR = "Todavía no hay imagen corrida en esta composición: desplácela primero."
 SOLO_PRESENTACION = "Esta herramienta se usa desde una presentación: abra su ventana primero."
 
@@ -65,6 +69,68 @@ def partir_capas(capas, es_tesela):
         if es_tesela(capa):
             return list(capas[:i]), list(capas[i:])
     return None
+
+
+def repartir(del_mapa, de_la_imagen, visibles, es_imagen):
+    """Las capas de una pareja rota, como al separarla: (arriba, imagen y lo de abajo).
+    Se usa lo que cada uno todavía tiene; lo que falte (listas vacías: la capa se quitó del
+    proyecto, o se destildó «Bloquear capas» en el panel) sale de las capas visibles.
+    None si no hay ninguna imagen de dónde sacarla."""
+    del_mapa, de_la_imagen = list(del_mapa), list(de_la_imagen)
+    pm, pi, pv = (partir_capas(c, es_imagen) for c in (del_mapa, de_la_imagen, list(visibles)))
+    if pm is not None:
+        arriba = pm[0]
+    elif del_mapa:
+        arriba = del_mapa
+    else:
+        arriba = pv[0] if pv is not None else []
+    abajo = pi[1] if pi is not None else (pm[1] if pm is not None else (pv[1] if pv is not None else None))
+    if not abajo:
+        return None
+    return arriba, abajo
+
+
+def pareja_sana(frente, base) -> bool:
+    """El mapa con capas fijas y sin imagen; la imagen con capas fijas, que empiezan por
+    una imagen, y trabada contra clics."""
+    if not (frente.keepLayerSet() and base.keepLayerSet() and base.isLocked()):
+        return False
+    if partir_capas(list(frente.layers()), capa_es_imagen) is not None:
+        return False
+    propias = partir_capas(list(base.layers()), capa_es_imagen)
+    return propias is not None and not propias[0]
+
+
+def reparar(frente, base) -> bool:
+    """Rearma una pareja rota (3.104.4, Fernando 03/12/2026: en Mapa 3 el mapa pintaba el
+    satélite encima y la imagen base no pintaba nada; correrla no cambiaba nada). Un solo
+    paso de Deshacer. True si cambió algo."""
+    from qgis.core import QgsProject
+    if pareja_sana(frente, base):
+        return False
+    visibles = QgsProject.instance().mapThemeCollection().masterVisibleLayers()
+    partes = repartir(frente.layers(), base.layers(), visibles, capa_es_imagen)
+    if partes is None:
+        return False
+    layout = frente.layout()
+    pila = layout.undoStack()
+    pila.beginMacro("Rearmar la imagen base")
+    try:
+        pila.beginCommand(frente, "Rearmar la imagen base")
+        frente.setKeepLayerSet(True)
+        frente.setLayers(partes[0])
+        pila.endCommand()
+        pila.beginCommand(base, "Rearmar la imagen base")
+        base.setKeepLayerSet(True)
+        base.setLayers(partes[1])
+        pila.endCommand()
+        base.setLocked(True)    # anota su propio paso: dentro de otro comando lo pisaría
+    finally:
+        pila.endMacro()
+    _debajo(base, frente)
+    frente.invalidateCache()
+    base.invalidateCache()
+    return True
 
 
 def corrimiento(frente, base) -> tuple:
@@ -165,11 +231,13 @@ def mapas(layout) -> list:
 
 
 def mapa_en(layout, punto):
-    """El mapa bajo ``punto``, aunque arriba haya rótulos u otros elementos."""
+    """El mapa bajo ``punto``, aunque arriba haya rótulos u otros elementos. También uno
+    trabado: con «Bloquear ventanas» de Dibujo el mapa vectorial queda trabado y su imagen
+    se sigue corriendo (tiene su propio candado). Si toca la imagen, frente_de da su mapa."""
     from qgis.core import QgsLayoutItemMap
-    item = layout.layoutItemAt(punto, True)
+    item = layout.layoutItemAt(punto, False)
     while item is not None and not isinstance(item, QgsLayoutItemMap):
-        item = layout.layoutItemAt(punto, item, True)
+        item = layout.layoutItemAt(punto, item, False)
     return item
 
 
@@ -645,11 +713,16 @@ class ImagenBaseComposicion:
         frente = frente_de(mapa)
         base = base_de(frente)
         if base is None:
+            if frente.isLocked():       # una ventana trabada no se separa
+                designer.messageBar().pushWarning("GeoCAD", VENTANA_TRABADA)
+                return None
             base = separar(frente)
             if base is None:
                 designer.messageBar().pushWarning("GeoCAD", SIN_IMAGEN)
                 return None
             self._enganchar(layout)
+        elif reparar(frente, base):
+            designer.messageBar().pushInfo("GeoCAD", REARMADA % frente.displayName())
         if bloqueada(base):
             designer.messageBar().pushWarning("GeoCAD", BLOQUEADA)
             return None

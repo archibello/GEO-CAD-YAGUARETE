@@ -1,0 +1,48 @@
+GeoCAD - versión 3.104.3
+========================
+QGIS: la imagen base se vuelve a ver corrida después de Bloquear o
+Desbloquear ventanas.
+
+Por qué
+   (Fernando, 03/12/2026, armando una presentación con la imagen base.)
+   «¿Podrías revisar por qué la imagen no se desplaza a la posición
+   señalada?» El aviso decía «Imagen corrida: X +133.169, Y +108.544», pero
+   en la composición la foto satelital seguía en el mismo lugar.
+
+Qué pasaba
+   - La imagen sí se corría. Lo que se veía era la del mapa de arriba: en
+     Mapa 3, «Bloquear capas» estaba destildado y el candado de «Imagen
+     base de Mapa 3» abierto.
+   - Lo hacía «Bloquear ventanas / Desbloquear ventanas» de Dibujo (menú de
+     la pestaña de la presentación y la orden VENTANAS). Recorría todos los
+     mapas de la presentación sin saber que algunos son una pareja de
+     Imagen base:
+       Desbloquear soltaba las capas del mapa vectorial (volvía a pintar
+       todas las del proyecto, el satélite incluido, encima de la imagen
+       corrida) y destrababa la imagen.
+       Bloquear les ponía a los dos todas las capas del lienzo.
+   - Una presentación con una imagen separada nunca figuraba «bloqueada»
+     (el mapa vectorial no tiene candado), así que el menú siempre ofrecía
+     «Bloquear ventanas».
+
+Qué cambia
+   - Bloquear y Desbloquear ventanas dejan las capas de cada pareja como las
+     repartió la herramienta: sólo traban o destraban el mapa vectorial; la
+     imagen sigue trabada contra clics y con su corrimiento.
+   - Una pareja que ya quedó rota por una versión anterior se arregla sola
+     al Bloquear o Desbloquear ventanas una vez: el mapa vectorial vuelve a
+     quedarse sin la imagen, y la imagen sin lo que va arriba (con las capas
+     que cada uno ya tenía).
+   - Con la ventana bloqueada, la imagen se sigue desplazando (tiene su
+     propio candado, el de la barra). Antes la herramienta no encontraba un
+     mapa trabado y decía «Haga clic sobre un mapa».
+   - Una ventana bloqueada que todavía no tiene imagen separada no se separa:
+     avisa que hay que desbloquearla primero.
+
+Pruebas
+   - banco_imagen_base_qgis_real (QGIS 4.4.0 real, sin pantalla): 18 casos
+     nuevos (Desbloquear, Bloquear, pareja suelta y pareja con todo,
+     herramienta con la ventana bloqueada). Con el código de la 3.104.2
+     fallan 9 de ellos, los mismos síntomas de la presentación de Fernando.
+
+A probar por Fernando: IB11 en 02_PRUEBAS_MANUALES.txt.

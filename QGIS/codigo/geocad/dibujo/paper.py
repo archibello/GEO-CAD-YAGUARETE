@@ -181,9 +181,42 @@ def is_layout_locked(layout):
     return bool(maps) and all(m.keepLayerSet() and m.isLocked() for m in maps)
 
 
+# Imagen base (imagen_base.py): un mapa vectorial con su imagen corrida debajo. Las capas de
+# los dos las reparte esa herramienta; bloquear o desbloquear ventanas sólo cambia el candado
+# del mapa vectorial. Antes de la 3.104.3 les ponía las capas del lienzo o las soltaba, y el
+# mapa de arriba volvía a pintar la imagen y tapaba la corrida (Fernando, 03/12/2026).
+_P_BASE = "geocad_imagen_base/base"       # mismos nombres que imagen_base.P_BASE / P_FRENTE
+_P_FRENTE = "geocad_imagen_base/frente"
+
+
+def image_base_pairs(layout, maps=None):
+    """{uuid: (papel, el otro)} de los pares de Imagen base bien enlazados; papel es
+    'frente' (el mapa vectorial) o 'base' (la imagen). Una copia que heredó la marca no cuenta."""
+    pares = {}
+    for m in (layout_maps(layout) if maps is None else maps):
+        uid = str(m.customProperty(_P_BASE) or "")
+        if not uid:
+            continue
+        b = layout.itemByUuid(uid)
+        if isinstance(b, QgsLayoutItemMap) and str(b.customProperty(_P_FRENTE) or "") == m.uuid():
+            pares[m.uuid()] = ("frente", b)
+            pares[b.uuid()] = ("base", m)
+    return pares
+
+
+def repair_image_pair(frente, base):
+    """Cada uno con lo suyo: el mapa vectorial sin la imagen y la imagen sin lo que va arriba;
+    los dos con las capas fijas y la imagen trabada contra clics. Arregla un par que una
+    versión anterior dejó suelto (Desbloquear), con todo (Bloquear) o con las listas vacías.
+    La misma reparación que usa la herramienta Desplazar (imagen_base.reparar, 3.104.4)."""
+    from .. import imagen_base
+    imagen_base.reparar(frente, base)
+
+
 def lock_layout(layout, on, canvas=None):
     """Bloquea (o desbloquea) las ventanas de una presentación, como VENTANAS > Bloquear de AutoCAD:
     capas visibles y estilos actuales fijos, y la ventana no se puede mover ni redimensionar.
+    Un par de Imagen base conserva sus capas: sólo cambia el candado del mapa vectorial.
     Devuelve la cantidad de ventanas cambiadas."""
     n = 0
     layers = None
@@ -193,8 +226,19 @@ def lock_layout(layout, on, canvas=None):
                 list(QgsProject.instance().layerTreeRoot().checkedLayers())
         except Exception:  # noqa: BLE001
             layers = None
-    for m in layout_maps(layout):
+    maps = layout_maps(layout)
+    pares = image_base_pairs(layout, maps)
+    for m in maps:
         try:
+            par = pares.get(m.uuid())
+            if par is not None:
+                papel, otro = par
+                if papel == "frente":
+                    repair_image_pair(m, otro)
+                    m.setLocked(bool(on))
+                    m.refresh()
+                    n += 1
+                continue            # la imagen va con su mapa: no es otra ventana
             if on:
                 if layers:
                     m.setLayers(layers)

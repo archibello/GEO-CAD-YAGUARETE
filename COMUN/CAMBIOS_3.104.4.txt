@@ -1,0 +1,40 @@
+GeoCAD - versión 3.104.4
+========================
+QGIS: Desplazar la imagen base rearma sola una pareja rota.
+
+Por qué
+   (Fernando, 03/12/2026, con la 3.104.3 instalada.) En Mapa 3 la imagen
+   seguía sin verse corrida; un mapa nuevo (Mapa 4) andaba bien. «Hice una
+   nueva ventana y descubrí que el problema está en la ventana anterior.»
+
+Qué pasaba
+   - Comparando las dos en la consola de Python: Mapa 3 tenía las capas
+     sueltas y la lista vacía (pintaba todo lo visible, el satélite incluido)
+     y su «Imagen base de Mapa 3» las capas fijas pero la lista vacía (no
+     pintaba nada), destrabada y sin corrimiento. Correr una imagen vacía no
+     cambia nada en pantalla; la foto que se veía era la de Mapa 3.
+   - Las listas quedan vacías, por ejemplo, si la capa de la imagen se quita
+     del proyecto y se vuelve a cargar (QGIS la saca de los mapas) o si se
+     destilda «Bloquear capas» en el panel del mapa.
+   - La 3.104.3 arreglaba la pareja con las capas que cada uno todavía
+     tenía, y sólo al Bloquear o Desbloquear ventanas: con las dos listas
+     vacías no alcanzaba.
+
+Qué cambia
+   - Al primer clic de Desplazar sobre un mapa, la herramienta revisa su
+     pareja. Si está rota, la rearma como al separarla: lo que cada uno
+     todavía tiene se respeta y lo que falta sale de las capas visibles del
+     proyecto (arriba de la primera imagen, al mapa; la imagen y lo de abajo,
+     a la imagen base, trabada contra clics). Avisa en la barra; un Ctrl+Z
+     la deja como estaba. Una pareja sana no se toca ni anota nada.
+   - Bloquear y Desbloquear ventanas usan la misma reparación.
+
+Pruebas
+   - test_imagen_base: el reparto de una pareja rota (listas vacías, sólo
+     el mapa, sólo la imagen, todo en los dos, sin imagen).
+   - banco_imagen_base_qgis_real (QGIS 4.4.0 real, sin pantalla): 10 casos
+     nuevos con la pareja vacía de Mapa 3 (el clic la rearma, un solo paso
+     de Deshacer, Ctrl+Z y Rehacer, después se corre, Desbloquear ventanas
+     también la rearma); una pareja sana no anota nada.
+
+A probar por Fernando: IB12 en 02_PRUEBAS_MANUALES.txt.

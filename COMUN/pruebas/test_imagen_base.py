@@ -16,6 +16,16 @@ assert IB.partir_capas(["xyz"], es) == ([], ["xyz"])
 assert IB.partir_capas(["a", "xyz1", "xyz2"], es) == (["a"], ["xyz1", "xyz2"])    # la de más arriba
 assert IB.partir_capas(["a", "b"], es) is None
 
+# ---- repartir una pareja rota (3.104.4): lo que cada uno tiene; lo que falta, de las visibles
+vis = ["lineas", "polig", "xyz", "fondo"]
+assert IB.repartir([], [], vis, es) == (["lineas", "polig"], ["xyz", "fondo"])          # Mapa 3 de Fernando
+assert IB.repartir(["lineas"], ["xyz"], vis, es) == (["lineas"], ["xyz"])               # sana: igual
+assert IB.repartir(["lineas", "xyz"], ["lineas", "xyz"], vis, es) == (["lineas"], ["xyz"])  # Bloquear viejo
+assert IB.repartir(["lineas"], [], vis, es) == (["lineas"], ["xyz", "fondo"])           # imagen vacía
+assert IB.repartir([], ["xyz1"], vis, es) == (["lineas", "polig"], ["xyz1"])            # mapa vacío
+assert IB.repartir([], [], ["lineas"], es) is None                                     # no hay imagen
+assert IB.repartir(["a", "xyz2"], [], ["lineas"], es) == (["a"], ["xyz2"])
+
 # ---- corrimiento y extensión
 fr, ba = (100.0, 200.0, 300.0, 400.0), (103.0, 195.0, 303.0, 395.0)
 assert IB.corrimiento(fr, ba) == (3.0, -5.0)
