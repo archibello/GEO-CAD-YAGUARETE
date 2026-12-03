@@ -96,6 +96,29 @@ section.claro .tarjeta { background:var(--crema); }
 .ocre p { font-size:19px; margin-top:10px; max-width:36em; }
 .ocre .boton { background:var(--monte); color:var(--crema); }
 
+
+/* Descargar por sistema */
+.sistemas { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.sistema { background:var(--blanco); border:2px solid #d6ddd8; border-radius:16px; padding:28px; display:flex; flex-direction:column; }
+.sistema:hover { border-color:var(--ocre); }
+.sistema .so { display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+.sistema .so svg { width:44px; height:44px; flex-shrink:0; }
+.sistema h3 { font-size:30px; }
+.sistema .archivo { color:#5b665f; font-size:15px; margin-bottom:18px; }
+.sistema .archivo code { font:14px ui-monospace, monospace; background:var(--crema); padding:1px 6px; border-radius:4px; }
+.sistema .boton { text-align:center; font-size:18px; padding:16px 22px; }
+.sistema ol { margin:20px 0 0; padding-left:22px; }
+.sistema li { margin:8px 0; }
+.sistema li code { font:14px ui-monospace, monospace; background:var(--crema); padding:1px 6px; border-radius:4px; }
+.version { font-size:14px; color:#5b665f; text-align:center; margin-top:10px; }
+.extra { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:24px; }
+.extra div { background:rgba(255,255,255,.6); border-radius:12px; padding:18px 22px; font-size:16px; }
+.extra code { font:14px ui-monospace, monospace; background:var(--crema); padding:1px 6px; border-radius:4px; }
+.portada .botones .boton.so { display:inline-flex; align-items:center; gap:10px; }
+.portada .botones .boton.so svg { width:22px; height:22px; }
+.portada .mas-info { display:block; margin-top:14px; color:var(--texto-claro); font-size:15px; }
+@media (max-width:860px) { .sistemas, .extra { grid-template-columns:1fr; } }
+
 footer { background:var(--monte); color:var(--texto-claro); padding:56px 0 40px; font-size:15px; }
 footer .caja { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:32px; }
 footer h3 { color:var(--crema); font-size:20px; margin-bottom:12px; }
@@ -114,7 +137,7 @@ footer .pie { grid-column:1 / -1; border-top:1px solid var(--monte2); padding-to
     <nav>
       <a href="#que-es">Qué es</a>
       <a href="#funciones">Funciones</a>
-      <a href="#instalar">Instalar</a>
+      <a href="#descargar">Descargar</a>
       <a href="#aprender">Aprender</a>
       <a href="#contacto">Contacto</a>
     </nav>
@@ -128,9 +151,10 @@ footer .pie { grid-column:1 / -1; border-top:1px solid var(--monte2); padding-to
       <h1>QGIS e IngeCAD,<br><span>un mismo sistema.</span></h1>
       <p class="bajada">GeoCAD Yaguareté une el SIG y el CAD para quienes trabajan el territorio: catastro, agrimensura y urbanismo. Del SIG al CAD y del CAD al SIG, sin perder los atributos ni el lugar.</p>
       <div class="botones">
-        <a class="boton lleno" href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">Descargar la última versión</a>
-        <a class="boton borde" href="#funciones">Ver qué hace</a>
+        <a class="boton lleno so" href="#descargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10 4.5v7H3zm0 13 7 1v-7H3zm8-14.1L21 3v8.5H11zm0 15.2L21 21v-8.5H11z"/></svg> Descargar para Windows</a>
+        <a class="boton lleno so" href="#descargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c-2.2 0-3.6 1.9-3.6 4.6 0 1.4.4 2.4-.4 3.7C6.9 12 5 14.4 5 17c0 .6.1 1.1.3 1.6-.6.3-1.3.8-1.3 1.6C4 21.3 5.5 22 7.2 22c1.2 0 2.1-.4 2.6-1h4.4c.5.6 1.4 1 2.6 1 1.7 0 3.2-.7 3.2-1.8 0-.8-.7-1.3-1.3-1.6.2-.5.3-1 .3-1.6 0-2.6-1.9-5-3-6.7-.8-1.3-.4-2.3-.4-3.7C15.6 3.9 14.2 2 12 2zm-1.5 4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zm3 0a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zM12 8.6c.9 0 1.8.5 1.8.9s-.9 1-1.8 1-1.8-.6-1.8-1 .9-.9 1.8-.9z"/></svg> Descargar para Linux</a>
       </div>
+      <a class="mas-info" href="#funciones">o ver primero qué hace ↓</a>
       <div class="datos">
         <span><b>Libre y gratuito</b> · GPL-3.0</span>
         <span><b>QGIS</b> + <b>IngeCAD</b></span>
@@ -240,21 +264,62 @@ footer .pie { grid-column:1 / -1; border-top:1px solid var(--monte2); padding-to
   </div>
 </section>
 
-<section class="bloque salvia" id="instalar">
+<section class="bloque salvia" id="descargar">
   <div class="caja">
     <div class="encabezado">
-      <p class="ceja">Instalar</p>
-      <h2>Tres pasos</h2>
-      <p>Alcanza con el programa que uses: IngeCAD, QGIS o los dos. Hace falta haberlo abierto una vez.</p>
+      <p class="ceja">Descargar e instalar</p>
+      <h2>Elegí tu sistema</h2>
+      <p>GeoCAD Yaguareté funciona en Windows y en Linux. Alcanza con el programa que uses: IngeCAD, QGIS o los dos; hace falta haberlo abierto una vez.</p>
     </div>
-    <div class="pasos">
-      <div class="paso"><h3>Descargar</h3><p>Desde <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">la última versión</a>, el instalador único <code>instalar_geocad_&lt;versión&gt;.py</code>.</p></div>
-      <div class="paso"><h3>Cargar</h3><p><b>En IngeCAD:</b> <code>AP</code> y Enter, y elegir el instalador; instala el complemento en cada programa que encuentre, sin reiniciar. <b>Sólo QGIS:</b> <i>Complementos &gt; Instalar a partir de ZIP</i> con <code>geocad_qgis_&lt;versión&gt;.zip</code>.</p></div>
-      <div class="paso"><h3>Elegir módulos</h3><p>Marcar los módulos que se van a usar y Aceptar. Las versiones nuevas llegan desde <i>GeoCAD &gt; Actualizar</i>.</p></div>
+    <div class="sistemas">
+      <div class="sistema" id="windows">
+        <div class="so"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10 4.5v7H3zm0 13 7 1v-7H3zm8-14.1L21 3v8.5H11zm0 15.2L21 21v-8.5H11z"/></svg><h3>Windows</h3></div>
+        <p class="archivo">El paquete completo, <code>GeoCAD_&lt;versión&gt;.zip</code></p>
+        <a class="boton lleno" id="bajar-windows" href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">⤓ Descargar para Windows</a>
+        <ol>
+          <li>Clic derecho en el .zip &gt; <b>Extraer todo</b>.</li>
+          <li>Cerrar IngeCAD y QGIS.</li>
+          <li>En la carpeta, doble clic en <code>INSTALAR_GeoCAD_Windows.bat</code>. Usa el Python que trae QGIS y al final dice en qué programas quedó instalado.</li>
+          <li>Abrir los programas y elegir los módulos.</li>
+        </ol>
+      </div>
+      <div class="sistema" id="linux">
+        <div class="so"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c-2.2 0-3.6 1.9-3.6 4.6 0 1.4.4 2.4-.4 3.7C6.9 12 5 14.4 5 17c0 .6.1 1.1.3 1.6-.6.3-1.3.8-1.3 1.6C4 21.3 5.5 22 7.2 22c1.2 0 2.1-.4 2.6-1h4.4c.5.6 1.4 1 2.6 1 1.7 0 3.2-.7 3.2-1.8 0-.8-.7-1.3-1.3-1.6.2-.5.3-1 .3-1.6 0-2.6-1.9-5-3-6.7-.8-1.3-.4-2.3-.4-3.7C15.6 3.9 14.2 2 12 2zm-1.5 4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zm3 0a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zM12 8.6c.9 0 1.8.5 1.8.9s-.9 1-1.8 1-1.8-.6-1.8-1 .9-.9 1.8-.9z"/></svg><h3>Linux</h3></div>
+        <p class="archivo">El instalador único, <code>instalar_geocad_&lt;versión&gt;.py</code></p>
+        <a class="boton lleno" id="bajar-linux" href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">⤓ Descargar para Linux</a>
+        <ol>
+          <li>Abrir IngeCAD.</li>
+          <li>Escribir <code>AP</code> y Enter, y elegir el instalador.</li>
+          <li>Se instala en cada programa que encuentre, sin reiniciar.</li>
+          <li>Elegir los módulos y Aceptar.</li>
+        </ol>
+      </div>
     </div>
-    <p style="margin-top:28px">Otros caminos (desde QGIS o desde una terminal) y versiones probadas: <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/blob/main/INSTALAR.md">guía de instalación paso a paso</a>.</p>
+    <p class="version" id="version-actual">Siempre la última versión, desde <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">GitHub</a>.</p>
+    <div class="extra">
+      <div><b>¿Sólo QGIS?</b> En Windows o Linux: <i>Complementos &gt; Instalar a partir de ZIP</i> con <code>geocad_qgis_&lt;versión&gt;.zip</code>, de la <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">misma página</a>.</div>
+      <div><b>Después, se actualiza solo:</b> GeoCAD avisa cuando hay una versión nueva y se instala desde <i>GeoCAD &gt; Actualizar</i>. Paso a paso, en el <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest/download/Manual_GEO-CAD-YAGUARETE.pdf">manual en PDF</a>.</div>
+    </div>
   </div>
 </section>
+<script>
+(function () {
+  fetch('https://api.github.com/repos/archibello/GEO-CAD-YAGUARETE/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.assets) return;
+      function poner(id, prueba) {
+        var a = d.assets.filter(function (x) { return prueba.test(x.name); })[0];
+        if (a) document.getElementById(id).href = a.browser_download_url;
+      }
+      poner('bajar-windows', /^GeoCAD_[\d.]+\.zip$/);
+      poner('bajar-linux', /^instalar_geocad_[\d.]+\.py$/);
+      document.getElementById('version-actual').innerHTML =
+        'Versión ' + d.tag_name.replace(/^v/, '') + ' · <a href="' + d.html_url + '">ver novedades y todos los archivos</a>';
+    })
+    .catch(function () {});
+})();
+</script>
 
 <section class="bloque claro" id="aprender">
   <div class="caja">
