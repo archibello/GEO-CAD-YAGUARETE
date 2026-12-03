@@ -1,18 +1,32 @@
 # Guía de instalación de GEO-CAD-YAGUARETÉ
 
-Para quien lo instala **por primera vez**. Hay tres caminos: desde IngeCAD,
-desde QGIS o desde una terminal. Con cualquiera se llega a lo mismo:
-GEO-CAD-YAGUARETÉ funcionando en los dos programas.
+Para quien lo instala **por primera vez**, en **Windows** o en **Linux**.
+En Linux hay tres caminos: desde IngeCAD, desde QGIS o desde una terminal;
+en Windows, un doble clic. Con cualquiera se llega a lo mismo:
+GEO-CAD-YAGUARETÉ funcionando en los programas que estén instalados.
 
 ## 1. Antes de empezar
 
-- **Linux.** Por ahora funciona sólo en Linux.
-- **IngeCAD y QGIS instalados.** Versiones probadas:
-  - IngeCAD 0.6.7 (Flatpak), desde [ingecad.org](https://ingecad.org) o sus
-    [versiones](https://github.com/ingelibre/ingecad/releases/latest); también 0.6.5 y 0.6.6.
-    Con IngeCAD 0.6.7 hace falta GeoCAD 3.20.1 o más nuevo.
-  - QGIS 4.2.2 (Flatpak de [Flathub](https://flathub.org/apps/org.qgis.qgis)),
-    3.40.5 (Debian) o 3.28.9 LTS.
+- **Windows o Linux.** Funciona en los dos: en Windows desde la versión
+  3.54.0 (la captura de imágenes de Google Earth, desde la 3.75.0).
+- **IngeCAD, QGIS o los dos.** Alcanza con el programa que se use; el
+  instalador pone GEO-CAD-YAGUARETÉ en cada uno que encuentre. IngeCAD se
+  consigue en [ingecad.org](https://ingecad.org) o en sus
+  [versiones](https://github.com/ingelibre/ingecad/releases/latest) (Windows
+  y Linux); QGIS en [qgis.org](https://qgis.org) o, en Linux, en el Flatpak
+  de [Flathub](https://flathub.org/apps/org.qgis.qgis). Versiones probadas:
+
+  | | Windows | Linux |
+  |---|---|---|
+  | IngeCAD | 0.6.8.2 | 0.8.0, 0.7.0, 0.6.8.2, 0.6.7 (Flatpak) |
+  | QGIS | 4.2.3 | 4.4.0 y 4.2.2 (Flatpak), 3.40.5 (Debian), 3.28.9 LTS |
+
+  Con IngeCAD 0.6.7 hace falta GeoCAD 3.20.1 o más nuevo.
+- **Python.** En Windows no hace falta instalarlo: GeoCAD usa el que trae
+  QGIS, así que **en Windows el instalador necesita QGIS instalado**. En
+  Linux viene con casi todas las distribuciones.
+- **No hace falta ser administrador:** GeoCAD se instala en la carpeta del
+  usuario.
 - **Abrir cada programa una vez y cerrarlo.** Al abrirse por primera vez
   crean su carpeta de configuración; GEO-CAD-YAGUARETÉ se instala ahí. Si un
   programa nunca se abrió, queda sin instalar.
@@ -20,16 +34,35 @@ GEO-CAD-YAGUARETÉ funcionando en los dos programas.
 ## 2. Descargar
 
 En [Releases](https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest)
-bajar estos dos archivos (`<versión>` es el número, por ejemplo `3.11.2`):
+bajar (`<versión>` es el número, por ejemplo `3.104.4`):
 
-| Archivo | Para qué |
-|---|---|
-| `instalar_geocad_<versión>.py` | El instalador único: IngeCAD **y** QGIS. |
-| `geocad_qgis_<versión>.zip` | Sólo para QGIS (camino B). |
+| Archivo | Sistema | Para qué |
+|---|---|---|
+| `GeoCAD_<versión>.zip` | **Windows** | Todo junto: el instalador de Windows (`INSTALAR_GeoCAD_Windows.bat`), el de Linux, el de QGIS, LEEME y CAMBIOS. |
+| `instalar_geocad_<versión>.py` | **Linux** | El instalador único: IngeCAD y QGIS. |
+| `geocad_qgis_<versión>.zip` | los dos | Sólo para QGIS (camino B). |
 
 Guardarlos en la carpeta personal o en **Descargas**.
 
-## 3. Instalar: elegir UN camino
+## 3. Instalar en Windows
+
+Hace falta QGIS instalado (el instalador usa su Python).
+
+1. Clic derecho en `GeoCAD_<versión>.zip` > **Extraer todo** y entrar a la
+   carpeta **GeoCAD_<versión>**.
+2. **Cerrar IngeCAD y QGIS.**
+3. Doble clic en **INSTALAR_GeoCAD_Windows.bat**.
+4. Se abre una ventana negra: busca el Python que trae QGIS y corre el
+   instalador. Al final dice en qué programas quedó instalado. Apretar una
+   tecla para cerrarla.
+   - Si dice *«No se encontró QGIS…»*: QGIS no está en `C:\Program Files`.
+     Instalarlo y volver a intentar.
+   - Si QGIS nunca se abrió en ese usuario, no tiene perfil: abrirlo una
+     vez, cerrarlo y volver a correr el .bat.
+
+Para usar sólo QGIS también sirve el camino B de abajo.
+
+## 3 bis. Instalar en Linux: elegir UN camino
 
 ### A. Desde IngeCAD (recomendado)
 
@@ -55,8 +88,9 @@ Guardarlos en la carpeta personal o en **Descargas**.
 3. A la izquierda, **Instalar a partir de ZIP**.
 4. Elegir `geocad_qgis_<versión>.zip` y **Instalar complemento**.
 5. QGIS pregunta qué módulos usar y aparece el menú **GeoCAD Yaguareté**.
-6. Este camino instala **sólo QGIS**. Para IngeCAD, hacer después el
-   camino A (en IngeCAD, `AP` con `instalar_geocad_<versión>.py`).
+6. Este camino instala **sólo QGIS** (sirve también en Windows). Para
+   IngeCAD, hacer después el camino A (en IngeCAD, `AP` con
+   `instalar_geocad_<versión>.py`).
 
 ### C. Desde una terminal (los dos de una vez)
 
