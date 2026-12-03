@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoCAD Yaguareté — QGIS e IngeCAD trabajando como un mismo sistema</title>
+<meta name="description" content="GeoCAD Yaguareté: complemento libre y gratuito que une QGIS e IngeCAD para catastro, agrimensura y urbanismo. GIS to CAD y CAD to GIS.">
+<link rel="icon" href="recursos/logo.png">
+<style>
+@font-face { font-family:'DM Sans'; src:url(recursos/DMSans.woff2) format('woff2'); font-weight:100 1000; font-display:swap; }
+@font-face { font-family:'Oswald'; src:url(recursos/Oswald.woff2) format('woff2'); font-weight:200 700; font-display:swap; }
+:root {
+  --monte:#0D2637; --monte2:#18374C; --crema:#ECF0EF; --crema2:#DCE5DA; --salvia:#AEBDA3;
+  --ocre:#D9952B; --ocre-osc:#8A5410; --texto:#34454A; --texto-claro:#C3D2DA; --blanco:#fff;
+  --ancho:1120px;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+section[id], footer[id] { scroll-margin-top:60px; }
+body { margin:0; font:17px/1.6 'DM Sans', system-ui, sans-serif; color:var(--texto); background:var(--crema); }
+h1, h2, h3 { font-family:'Oswald', 'Arial Narrow', sans-serif; font-weight:600; letter-spacing:.3px; color:var(--monte); margin:0; line-height:1.1; }
+h2 { font-size:clamp(30px, 4vw, 44px); }
+h3 { font-size:22px; }
+p { margin:0; }
+a { color:var(--ocre-osc); text-underline-offset:3px; }
+img { max-width:100%; display:block; }
+.caja { max-width:var(--ancho); margin:0 auto; padding:0 24px; }
+.ceja { font-size:13px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--ocre-osc); margin-bottom:10px; }
+
+/* Barra */
+header.barra { position:sticky; top:0; z-index:10; background:rgba(13,38,55,.96); backdrop-filter:blur(6px); }
+header.barra .caja { display:flex; align-items:center; gap:24px; height:60px; }
+header.barra .marca { display:flex; align-items:center; gap:10px; color:var(--crema); text-decoration:none; font:600 20px 'Oswald', sans-serif; letter-spacing:.5px; white-space:nowrap; }
+header.barra .marca img { height:34px; width:auto; border-radius:4px; }
+header.barra nav { margin-left:auto; display:flex; gap:20px; flex-wrap:wrap; }
+header.barra nav a { color:var(--texto-claro); text-decoration:none; font-size:15px; }
+header.barra nav a:hover { color:var(--ocre); }
+@media (max-width:760px) { header.barra nav { display:none; } }
+
+/* Portada */
+.portada { background:var(--monte); color:var(--texto-claro); padding:72px 0 80px; }
+.portada .caja { display:grid; grid-template-columns:1.15fr .85fr; gap:48px; align-items:center; }
+.portada h1 { color:var(--crema); font-size:clamp(42px, 6.4vw, 76px); }
+.portada h1 span { color:var(--ocre); }
+.portada .bajada { font-size:clamp(18px, 2.1vw, 22px); margin-top:20px; max-width:34em; }
+.portada .ceja { color:var(--ocre); }
+.portada .logo { justify-self:center; width:min(320px, 70%); border-radius:16px; filter:drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
+.botones { display:flex; gap:14px; flex-wrap:wrap; margin-top:32px; }
+.boton { display:inline-block; padding:13px 22px; border-radius:8px; font-weight:700; text-decoration:none; font-size:16px; }
+.boton.lleno { background:var(--ocre); color:var(--monte); }
+.boton.lleno:hover { background:#e8a640; }
+.boton.borde { border:2px solid var(--texto-claro); color:var(--crema); }
+.boton.borde:hover { border-color:var(--ocre); color:var(--ocre); }
+.datos { display:flex; gap:22px; flex-wrap:wrap; margin-top:26px; font-size:14px; color:var(--salvia); }
+.datos b { color:var(--crema); font-weight:700; }
+@media (max-width:820px) { .portada .caja { grid-template-columns:1fr; } .portada .logo { order:-1; width:160px; } }
+
+/* Secciones */
+section.bloque { padding:80px 0; }
+section.bloque.claro { background:var(--blanco); }
+section.bloque.salvia { background:var(--crema2); }
+.encabezado { max-width:46em; margin-bottom:40px; }
+.encabezado p { margin-top:14px; font-size:19px; }
+
+.tres { display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; }
+.tarjeta { background:var(--blanco); border:1px solid #d6ddd8; border-radius:12px; padding:24px; }
+section.claro .tarjeta { background:var(--crema); }
+.tarjeta h3 { margin-bottom:8px; }
+.tarjeta .icono { width:40px; height:40px; border-radius:10px; background:var(--monte); color:var(--ocre); display:grid; place-items:center; font:700 18px 'Oswald', sans-serif; margin-bottom:14px; }
+@media (max-width:900px) { .tres { grid-template-columns:1fr; } }
+
+.funcion { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; padding:36px 0; border-top:1px solid #d6ddd8; }
+.funcion:first-of-type { border-top:0; }
+.funcion.invertida .texto { order:2; }
+.funcion figure { margin:0; }
+.funcion img { border-radius:10px; box-shadow:0 12px 32px rgba(13,38,55,.18); }
+.funcion figcaption { font-size:14px; color:#6b7a7f; margin-top:10px; }
+.funcion h3 { font-size:28px; margin-bottom:12px; }
+.funcion ul { margin:14px 0 0; padding-left:20px; }
+.funcion li { margin:4px 0; }
+.etiqueta { display:inline-block; font-size:12px; font-weight:700; letter-spacing:1px; padding:3px 9px; border-radius:20px; background:var(--salvia); color:var(--monte); margin-right:6px; margin-bottom:10px; }
+@media (max-width:860px) { .funcion { grid-template-columns:1fr; gap:22px; } .funcion.invertida .texto { order:0; } }
+
+.ordenes { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+.ordenes code { font:600 14px ui-monospace, monospace; background:var(--monte); color:var(--crema); padding:6px 10px; border-radius:6px; }
+
+.pasos { counter-reset:paso; display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; }
+.paso { position:relative; padding:24px 24px 24px 24px; background:var(--blanco); border-radius:12px; border:1px solid #d6ddd8; }
+.paso::before { counter-increment:paso; content:counter(paso); font:600 44px 'Oswald', sans-serif; color:var(--ocre); line-height:1; display:block; margin-bottom:10px; }
+.paso code { font:14px ui-monospace, monospace; background:var(--crema); padding:1px 6px; border-radius:4px; }
+@media (max-width:900px) { .pasos { grid-template-columns:1fr; } }
+
+.ocre { background:var(--ocre); color:var(--monte); padding:64px 0; }
+.ocre .caja { display:flex; gap:32px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.ocre h2 { color:var(--monte); }
+.ocre p { font-size:19px; margin-top:10px; max-width:36em; }
+.ocre .boton { background:var(--monte); color:var(--crema); }
+
+footer { background:var(--monte); color:var(--texto-claro); padding:56px 0 40px; font-size:15px; }
+footer .caja { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:32px; }
+footer h3 { color:var(--crema); font-size:20px; margin-bottom:12px; }
+footer a { color:var(--ocre); }
+footer ul { list-style:none; margin:0; padding:0; }
+footer li { margin:6px 0; }
+footer .pie { grid-column:1 / -1; border-top:1px solid var(--monte2); padding-top:20px; margin-top:12px; color:#7f95a1; font-size:13px; }
+@media (max-width:820px) { footer .caja { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="caja">
+    <a class="marca" href="#inicio"><img src="recursos/logo.png" alt="">GeoCAD Yaguareté</a>
+    <nav>
+      <a href="#que-es">Qué es</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#aprender">Aprender</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<section class="portada" id="inicio">
+  <div class="caja">
+    <div>
+      <p class="ceja">Software libre · Hecho en Misiones, Argentina</p>
+      <h1>QGIS e IngeCAD,<br><span>un mismo sistema.</span></h1>
+      <p class="bajada">GeoCAD Yaguareté une el SIG y el CAD para quienes trabajan el territorio: catastro, agrimensura y urbanismo. Del SIG al CAD y del CAD al SIG, sin perder los atributos ni el lugar.</p>
+      <div class="botones">
+        <a class="boton lleno" href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">Descargar la última versión</a>
+        <a class="boton borde" href="#funciones">Ver qué hace</a>
+      </div>
+      <div class="datos">
+        <span><b>Libre y gratuito</b> · GPL-3.0</span>
+        <span><b>QGIS</b> + <b>IngeCAD</b></span>
+        <span><b>Linux</b> y <b>Windows</b></span>
+      </div>
+    </div>
+    <img class="logo" src="recursos/logo.png" alt="Logo de GeoCAD Yaguareté">
+  </div>
+</section>
+
+<section class="bloque claro" id="que-es">
+  <div class="caja">
+    <div class="encabezado">
+      <p class="ceja">Qué es</p>
+      <h2>Un complemento para QGIS y otro para IngeCAD, que trabajan juntos</h2>
+      <p>Quien dibuja en CAD y quien administra datos en SIG suelen pasarse archivos de un programa al otro y rehacer trabajo en el camino. GeoCAD Yaguareté los conecta: lo que se dibuja en IngeCAD llega a QGIS con sus datos, y lo que está en QGIS se dibuja en IngeCAD en su lugar real.</p>
+    </div>
+    <div class="tres">
+      <div class="tarjeta">
+        <div class="icono">⇄</div>
+        <h3>Ida y vuelta</h3>
+        <p>GeoPackage (.gpkg) y shapefile (.shp) en los dos sentidos, conservando los atributos de cada elemento.</p>
+      </div>
+      <div class="tarjeta">
+        <div class="icono">✓</div>
+        <h3>Los datos, a salvo</h3>
+        <p>Antes de escribir: respaldo en .zip, control de conflictos y validación. Nunca se pisa un trabajo sin avisar.</p>
+      </div>
+      <div class="tarjeta">
+        <div class="icono">◐</div>
+        <h3>Nada invasivo</h3>
+        <p>Se eligen los módulos al instalar y se cambian cuando se quiera. Apagado, cada programa queda como venía.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque" id="funciones">
+  <div class="caja">
+    <div class="encabezado">
+      <p class="ceja">Funciones</p>
+      <h2>Lo que se puede hacer</h2>
+    </div>
+
+    <div class="funcion">
+      <div class="texto">
+        <span class="etiqueta">IngeCAD</span><span class="etiqueta">QGIS</span>
+        <h3>Imágenes de Google Earth, ya ubicadas</h3>
+        <p>Con Google Earth Pro abierto, GeoCAD captura lo que se ve —de una vez o en un mosaico de hasta 25 fotos— y la imagen entra en su lugar y en su escala, en el sistema de coordenadas del trabajo. Sin georreferenciar a mano.</p>
+      </div>
+      <figure><img src="recursos/google_earth_2_ingecad.webp" alt="Imagen de Google Earth ubicada en un dibujo de IngeCAD" loading="lazy"><figcaption>Imagen satelital en IngeCAD, bajo el dibujo, en su lugar.</figcaption></figure>
+    </div>
+
+    <div class="funcion invertida">
+      <div class="texto">
+        <span class="etiqueta">IngeCAD</span><span class="etiqueta">QGIS</span>
+        <h3>Planos escaneados, georreferenciados</h3>
+        <p>GEORREF ubica un plano viejo escaneado tomando pares de puntos, muestra el error de cada uno y deja el resultado listo para trabajar encima. LIMPIARPLANO saca manchas y fondo para que se lea mejor.</p>
+      </div>
+      <figure><img src="recursos/georref_4_resultado.webp" alt="Plano escaneado georreferenciado con GEORREF" loading="lazy"><figcaption>GEORREF: el plano escaneado, sobre la mensura.</figcaption></figure>
+    </div>
+
+    <div class="funcion">
+      <div class="texto">
+        <span class="etiqueta">QGIS</span>
+        <h3>Dibujo CAD dentro de QGIS</h3>
+        <p>Línea de comandos y órdenes al estilo AutoCAD dentro de QGIS: LINEA, PLINEA, rumbos y distancias, empalmes, bloques y espacio papel. Se digitaliza como en un CAD, sobre los datos del SIG.</p>
+      </div>
+      <figure><img src="recursos/qgis_rumbos.webp" alt="Dibujo por rumbos y distancias en QGIS" loading="lazy"><figcaption>Rumbos y distancias en QGIS.</figcaption></figure>
+    </div>
+
+    <div class="funcion invertida">
+      <div class="texto">
+        <span class="etiqueta">IngeCAD</span><span class="etiqueta">QGIS</span>
+        <h3>Planos antiguos, más legibles</h3>
+        <p>LIMPIARPLANO trabaja sobre la imagen escaneada: aclara el fondo, refuerza el trazo y respeta las zonas de sello. RECUPERAR rescata shapefiles dañados sin perder polígonos.</p>
+      </div>
+      <figure><img src="recursos/limpiarplano_antes_despues.webp" alt="Plano antes y después de LIMPIARPLANO" loading="lazy"><figcaption>LIMPIARPLANO: antes y después.</figcaption></figure>
+    </div>
+
+    <div class="funcion">
+      <div class="texto">
+        <span class="etiqueta">QGIS</span>
+        <h3>Presentaciones listas para imprimir</h3>
+        <p>Ventanas de hoja, imagen base que se desplaza por debajo del vectorial, rótulos desde la tabla del SHP (ROTULOSIG) y una copia georreferenciada de lo que se ve.</p>
+      </div>
+      <figure><img src="recursos/qgis_composicion.webp" alt="Composición de hoja en QGIS" loading="lazy"><figcaption>Una hoja armada en QGIS.</figcaption></figure>
+    </div>
+
+    <div class="ordenes" aria-label="Algunas órdenes">
+      <code>GEORREF</code><code>LIMPIARPLANO</code><code>ROTULOSIG</code><code>RECUPERAR</code><code>ASPECTOIMAGEN</code><code>TABLASIG</code><code>SISTEMAGEO</code><code>IMPORTARSHP</code><code>EXPORTARKML</code>
+    </div>
+  </div>
+</section>
+
+<section class="bloque claro" id="modulos">
+  <div class="caja">
+    <div class="funcion invertida" style="border:0;padding:0">
+      <div class="texto">
+        <p class="ceja">Módulos</p>
+        <h2>Se activa sólo lo que hace falta</h2>
+        <p style="margin-top:14px;font-size:19px">Los mismos nombres en los dos programas: <b>Puente</b>, <b>Datos</b>, <b>Dibujo</b>, <b>Capas</b>, <b>Bloques</b> y <b>Papel</b>. Se eligen al instalar y se cambian después en <i>GeoCAD &gt; Módulos…</i></p>
+        <p style="margin-top:14px">Menú primero; barras y paneles, opcionales. Las actualizaciones se avisan solas.</p>
+      </div>
+      <figure><img src="recursos/ingecad_modulos.webp" alt="Ventana de módulos de GeoCAD en IngeCAD" loading="lazy" style="max-width:460px;margin:0 auto"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="bloque salvia" id="instalar">
+  <div class="caja">
+    <div class="encabezado">
+      <p class="ceja">Instalar</p>
+      <h2>Tres pasos</h2>
+      <p>Hace falta tener IngeCAD y QGIS instalados, y haberlos abierto una vez.</p>
+    </div>
+    <div class="pasos">
+      <div class="paso"><h3>Descargar</h3><p>Desde <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">la última versión</a>, el instalador único <code>instalar_geocad_&lt;versión&gt;.py</code>.</p></div>
+      <div class="paso"><h3>Cargar en IngeCAD</h3><p>Escribir <code>AP</code> y Enter, y elegir el instalador. Queda instalado en IngeCAD y en QGIS, sin reiniciar.</p></div>
+      <div class="paso"><h3>Elegir módulos</h3><p>Marcar los módulos que se van a usar y Aceptar. Las versiones nuevas llegan desde <i>GeoCAD &gt; Actualizar</i>.</p></div>
+    </div>
+    <p style="margin-top:28px">Otros caminos (desde QGIS o desde una terminal) y versiones probadas: <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/blob/main/INSTALAR.md">guía de instalación paso a paso</a>.</p>
+  </div>
+</section>
+
+<section class="bloque claro" id="aprender">
+  <div class="caja">
+    <div class="encabezado">
+      <p class="ceja">Aprender</p>
+      <h2>Manual, guías y charla</h2>
+    </div>
+    <div class="tres">
+      <div class="tarjeta">
+        <h3>Manual en PDF</h3>
+        <p>QGIS, IngeCAD, Google Earth e instalación, con capturas. Viene con cada versión.</p>
+        <p style="margin-top:12px"><a href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases/latest">Bajar el manual →</a></p>
+      </div>
+      <div class="tarjeta">
+        <h3>Guías cortas</h3>
+        <p>Paso a paso de cada función.</p>
+        <p style="margin-top:12px">
+          <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/blob/main/GOOGLE_EARTH.md">Google Earth</a> ·
+          <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/blob/main/GEORREF.md">GEORREF</a> ·
+          <a href="https://github.com/archibello/GEO-CAD-YAGUARETE/blob/main/IMAGENES.md">Imágenes</a>
+        </p>
+      </div>
+      <div class="tarjeta">
+        <h3>Charla</h3>
+        <p>«¿Por qué vincular estos dos programas?»: la idea detrás del proyecto, en diapositivas.</p>
+        <p style="margin-top:12px"><a href="charlas/por-que-vincular/">Ver la charla →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ocre">
+  <div class="caja">
+    <div>
+      <h2>Código abierto, en GitHub</h2>
+      <p>El código, las versiones y las novedades están a la vista. Se puede usar, estudiar, compartir y mejorar.</p>
+    </div>
+    <a class="boton" href="https://github.com/archibello/GEO-CAD-YAGUARETE">Ir al repositorio</a>
+  </div>
+</section>
+
+<footer id="contacto">
+  <div class="caja">
+    <div>
+      <h3>GeoCAD Yaguareté</h3>
+      <p>Una solución para los operadores de sistemas CAD y SIG dedicados a la administración de territorio, de uso libre y gratuito.</p>
+    </div>
+    <div>
+      <h3>Contacto</h3>
+      <ul>
+        <li><a href="mailto:geocadyaguarete@gmail.com">geocadyaguarete@gmail.com</a></li>
+        <li><a href="https://www.linkedin.com/in/fernando-pablo-bellocchio-6a078b193">Arq. Fernando Pablo Bellocchio</a></li>
+        <li>Posadas, Misiones, Argentina</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Enlaces</h3>
+      <ul>
+        <li><a href="https://github.com/archibello/GEO-CAD-YAGUARETE/releases">Todas las versiones</a></li>
+        <li><a href="https://github.com/archibello/GEO-CAD-YAGUARETE/blob/main/INSTALAR.md">Instalación</a></li>
+        <li><a href="https://ingecad.org">IngeCAD</a> · <a href="https://qgis.org">QGIS</a></li>
+      </ul>
+    </div>
+    <p class="pie">GeoCAD Yaguareté es software libre (GPL-3.0). IngeCAD, QGIS y Google Earth pertenecen a sus respectivos autores.</p>
+  </div>
+</footer>
+
+</body>
+</html>
