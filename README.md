@@ -2,6 +2,8 @@
 
 **GIS to CAD y CAD to GIS: QGIS e IngeCAD trabajando como un mismo sistema.**
 
+**Sitio web:** https://archibello.github.io/GEO-CAD-YAGUARETE/ — descarga para Windows y Linux, manual y novedades.
+
 Ida y vuelta sobre GeoPackage (.gpkg) y shapefile (.shp) conservando
 atributos, con respaldo .zip, control de conflictos y validación antes de
 escribir; y herramientas de dibujo, capas, bloques y espacio papel al estilo
