@@ -292,9 +292,9 @@ footer .pie { grid-column:1 / -1; border-top:1px solid var(--monte2); padding-to
     <div class="funcion invertida">
       <div class="texto">
         <span class="etiqueta">IngeCAD</span><span class="etiqueta">QGIS</span>
-        <h3>De parcelas a manzanas, con J</h3>
-        <p>UNIR (J) con polígonos une las parcelas que se tocan en manzanas, tapa las ranuras de la digitalización y deja cada manzana con los datos de su parcela mayor. Las que no se tocan quedan aparte, y el resultado puede ir a una capa nueva sin tocar la original.</p>
-        <p>Lo que en ArcGIS lleva Dissolve y después Eliminate Polygon Part (con licencia Advanced) para tapar las ranuras, acá es una J. ArcGIS, en cambio, agrupa por campo y calcula estadísticas.</p>
+        <h3>Unir polígonos, con J. Mucho más simple que «Dissolve» en ArcGIS</h3>
+        <p>UNIR (J) une polígonos que se tocan, tapa las ranuras y entrega los resultados tanto en la misma capa como en una nueva, estampando los datos de su parcela mayor en la tabla final.</p>
+        <p>Lo que ArcGIS propone con Dissolve (agrupar por campo y calcular estadísticas), pasando por Eliminate Polygon Part (con licencia Advanced) para tapar las ranuras, en GeoCAD se resuelve en un solo paso: una simple «J» en la barra de comandos.</p>
         <p><a href="recursos/juntar_de_parcelas_a_manzanas.pdf">Ver la presentación (PDF)</a></p>
       </div>
       <figure><img src="recursos/juntar_manzanas.webp" alt="274 parcelas unidas en 19 manzanas con UNIR, en IngeCAD y en QGIS" loading="lazy"><figcaption>274 parcelas, 19 manzanas: IngeCAD arriba, QGIS abajo.</figcaption></figure>
