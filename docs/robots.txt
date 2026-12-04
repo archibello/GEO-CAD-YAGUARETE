@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://geocadyaguarete.github.io/sitemap.xml
