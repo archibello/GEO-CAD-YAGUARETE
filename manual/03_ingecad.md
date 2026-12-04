@@ -239,6 +239,22 @@ Quien viene de AutoCAD encuentra lo mismo, con los mismos nombres.
 
 ![RUMBOS en IngeCAD: tres lados de 10 m a 90°, 90° y 270° desde el lindero azul; el SCP queda en su esquina, sin girar ni moverse al origen de la poligonal](imagenes/ingecad/ingecad_rumbos.webp)
 
+### Unir polígonos: de parcelas a manzanas
+
+Con las parcelas de una zona elegidas (acá, 274 de la capa *Candelaria*),
+**J** las une en manzanas: las que se tocan quedan en una, se tapan las
+ranuras de la digitalización y cada manzana se queda con los datos de su
+parcela mayor. Con **Sí** a «¿Quiere crear una capa nueva con el resultado?»
+las 19 manzanas van a la capa «combinados de Candelaria», en rojo, y la
+original no se toca.
+
+![Antes: 274 parcelas de Candelaria elegidas en IngeCAD](imagenes/ingecad/ingecad_unir_poligonos_antes.webp)
+
+![Después: 19 manzanas en la capa «combinados de Candelaria», en rojo](imagenes/ingecad/ingecad_unir_poligonos_despues.webp)
+
+El mismo ejemplo en QGIS está en el capítulo de QGIS, y la presentación
+completa en PDF, en el sitio: <https://geocadyaguarete.github.io/recursos/juntar_de_parcelas_a_manzanas.pdf>
+
 ### El Sombreado Custom, en imágenes
 
 La categoría **Custom** aparece en la ventana Hatch de IngeCAD como una más:

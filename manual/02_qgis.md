@@ -235,6 +235,21 @@ toca la tabla de la capa.
 | **DESCOMP** (DESCOMPONER) | separar en partes |
 | **BORRA** | borrar |
 
+### UNIR con polígonos: de parcelas a manzanas
+
+Con 274 parcelas de *PC_CANDELARIA* elegidas, **J** las une en 19 manzanas:
+tapa las ranuras entre parcelas y cada manzana conserva los datos de su
+parcela mayor (por eso el rótulo «Mz 0484» sigue en su lugar). Con **Sí** el
+resultado va a la capa «combinados de PC_CANDELARIA», con borde rojo y sin
+relleno; la original no se toca.
+
+![Antes: 274 parcelas de PC_CANDELARIA elegidas en QGIS](imagenes/qgis/qgis_unir_poligonos_antes.webp)
+
+![Después: 19 manzanas con su rótulo, en la capa «combinados de PC_CANDELARIA»](imagenes/qgis/qgis_unir_poligonos_despues.webp)
+
+La presentación completa (IngeCAD y QGIS), en PDF:
+<https://geocadyaguarete.github.io/recursos/juntar_de_parcelas_a_manzanas.pdf>
+
 ### Designar, referencias y agarres
 
 - **Cursor de GeoCAD:** el botón izquierdo designa (clic, ventana, captura);

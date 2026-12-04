@@ -289,8 +289,19 @@ footer .pie { grid-column:1 / -1; border-top:1px solid var(--monte2); padding-to
       <figure><img src="recursos/qgis_composicion.webp" alt="Composición de hoja en QGIS" loading="lazy"><figcaption>Una hoja armada en QGIS.</figcaption></figure>
     </div>
 
+    <div class="funcion invertida">
+      <div class="texto">
+        <span class="etiqueta">IngeCAD</span><span class="etiqueta">QGIS</span>
+        <h3>De parcelas a manzanas, con J</h3>
+        <p>UNIR (J) con polígonos une las parcelas que se tocan en manzanas, tapa las ranuras de la digitalización y deja cada manzana con los datos de su parcela mayor. Las que no se tocan quedan aparte, y el resultado puede ir a una capa nueva sin tocar la original.</p>
+        <p>Lo que en ArcGIS lleva Dissolve y después Eliminate Polygon Part (con licencia Advanced) para tapar las ranuras, acá es una J. ArcGIS, en cambio, agrupa por campo y calcula estadísticas.</p>
+        <p><a href="recursos/juntar_de_parcelas_a_manzanas.pdf">Ver la presentación (PDF)</a></p>
+      </div>
+      <figure><img src="recursos/juntar_manzanas.webp" alt="274 parcelas unidas en 19 manzanas con UNIR, en IngeCAD y en QGIS" loading="lazy"><figcaption>274 parcelas, 19 manzanas: IngeCAD arriba, QGIS abajo.</figcaption></figure>
+    </div>
+
     <div class="ordenes" aria-label="Algunas órdenes">
-      <code>GEORREF</code><code>LIMPIARPLANO</code><code>ROTULOSIG</code><code>RECUPERAR</code><code>ASPECTOIMAGEN</code><code>TABLASIG</code><code>SISTEMAGEO</code><code>IMPORTARSHP</code><code>EXPORTARKML</code>
+      <code>GEORREF</code><code>UNIR (J)</code><code>LIMPIARPLANO</code><code>ROTULOSIG</code><code>RECUPERAR</code><code>ASPECTOIMAGEN</code><code>TABLASIG</code><code>SISTEMAGEO</code><code>IMPORTARSHP</code><code>EXPORTARKML</code>
     </div>
   </div>
 </section>
