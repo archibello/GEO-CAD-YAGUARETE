@@ -23,6 +23,8 @@ Qué cambia
    - A las tablas sin identificador se les pone uno al abrir el dibujo.
    - Es parte del módulo «Control de los DWG al guardar»: apagado, IngeCAD
      guarda como viene.
+   - QGIS: en el administrador de complementos, la página de GeoCAD es
+     https://geocadyaguarete.github.io/.
 
 Lo que no puede hacer
    - Un DWG ya guardado sin colores no los recupera: hay que volver a
