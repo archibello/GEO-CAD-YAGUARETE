@@ -51,8 +51,8 @@ meta = (ROOT / "QGIS" / "codigo" / "geocad" / "metadata.txt").read_text(encoding
 assert "name=GEO-CAD-YAGUARETÉ\n" in meta and "gmail" not in meta
 assert re.search(r"^author=Arq\. Fernando Pablo Bellocchio", meta, re.M)
 assert "email=19672761+archibello@users.noreply.github.com" in meta
-for k in ("homepage", "repository"):
-    assert f"{k}=https://github.com/archibello/GEO-CAD-YAGUARETE\n" in meta, k
+assert "homepage=https://geocadyaguarete.github.io/\n" in meta           # 3.104.5: el sitio
+assert "repository=https://github.com/archibello/GEO-CAD-YAGUARETE\n" in meta
 assert "tracker=https://github.com/archibello/GEO-CAD-YAGUARETE/issues" in meta
 
 # menú corto; lo interno no cambia (estado de barras guardado, Actualizar)
