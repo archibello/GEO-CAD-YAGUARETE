@@ -179,7 +179,8 @@ CATALOGO = {
                "IngeCAD revisa cada DWG que guarda. GeoCAD descarta las falsas alarmas "
                "conocidas de LibreDWG (bordes de sombreados con Y = 0 y estilos de vista "
                "de AutoCAD 2013+, en planos viejos de AutoCAD) sólo cuando el dibujo las explica, y muestra en español los "
-               "errores que quedan, con su texto."),
+               "errores que quedan, con su texto. Los colores RGB pasan al más parecido de los "
+               "255 del DWG 2000 (antes se perdían y el plano quedaba negro)."),
         Modulo("googleearth", "Google Earth: captura georreferenciada y mosaico",
                "Captura georreferenciada de lo que se ve en Google Earth Pro, en planas, desde "
                "el menú GeoCAD > Google Earth: «Traer imagen de Google Earth...» abre y enlaza "

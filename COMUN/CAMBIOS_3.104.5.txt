@@ -1,0 +1,40 @@
+GeoCAD - versión 3.104.5
+========================
+IngeCAD: los colores RGB no se pierden al guardar en DWG.
+
+Por qué
+   (Fernando, 20/12/2026, con IngeCAD 0.8.0.) Planos exportados por otro
+   programa que antes se veían en colores pasaron a verse en negro y grises.
+
+Qué pasaba
+   - IngeCAD guarda los DWG en formato 2000, que no admite colores RGB: de
+     cada objeto queda sólo su índice en la paleta de 255 colores. En estos
+     planos el índice era 0 (PorBloque) y todo quedaba negro. En un plano de
+     prueba, 861 objetos con color antes de guardar y 0 después.
+   - Un DXF cuyas tablas vienen sin identificador se abría, pero no se podía
+     guardar ni en DWG ni en DXF («TABLE needs a handle»).
+
+Qué cambia
+   - Al guardar en DWG, cada color RGB pasa al más parecido de la paleta:
+     objetos del modelo, del papel y de los bloques, atributos y capas. El
+     dibujo abierto conserva sus RGB. En DXF el RGB se sigue guardando entero.
+   - El blanco queda blanco y el negro pasa a gris muy oscuro (índice 250): el
+     7 no se usa, porque se imprime negro y en pantalla oscura se ve blanco.
+   - A las tablas sin identificador se les pone uno al abrir el dibujo.
+   - Es parte del módulo «Control de los DWG al guardar»: apagado, IngeCAD
+     guarda como viene.
+
+Lo que no puede hacer
+   - Un DWG ya guardado sin colores no los recupera: hay que volver a
+     exportarlo desde el programa de origen.
+   - Al reabrir el DWG guardado, los colores son los de la paleta, aproximados.
+   - Un DXF 3D sin identificadores se guarda en DWG completo, pero puede dar
+     un aviso de LibreDWG («Illegal BLOCK_HEADER»).
+
+Pruebas
+   - test_colores_dwg (nueva): índice, guardado, módulo apagado, falla al
+     guardar, tablas sin identificador e instalación.
+   - Guardado real con IngeCAD 0.8.0 y su LibreDWG sobre copias de
+     cuatro planos: ningún objeto queda en índice 0.
+
+A probar por Fernando: CDW1-CDW3 en 02_PRUEBAS_MANUALES.txt.

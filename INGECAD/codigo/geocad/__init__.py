@@ -38,7 +38,7 @@ sqlite_win.asegurar()     # Windows: IngeCAD empaquetado no trae sqlite3 (GeoPac
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 
 from . import actualizacion, buzon, categorias, config, dibujo, modulos, nombre, ventanas
-from . import agarres_ingecad, aspecto, limpiar_plano, color_menu, barra, bloques, capas, controldwg, googleearth_cmd, intercambio, legibles, marco_imagen, pegarimagen, soltar_imagen, recorte_imagen, redibujo_imagenes, pegartabla, cotas, editor_texto, filtro, georref, guias_ingecad, igualar, imagengeo, impresion, orden, papel, grilla_hoja, pegar_lugar_ingecad, propiedades, seleccion, teclado_ingecad, texto, tipografias, uniones
+from . import agarres_ingecad, aspecto, limpiar_plano, color_menu, barra, bloques, capas, colores_dwg, controldwg, googleearth_cmd, intercambio, legibles, marco_imagen, pegarimagen, soltar_imagen, recorte_imagen, redibujo_imagenes, pegartabla, cotas, editor_texto, filtro, georref, guias_ingecad, igualar, imagengeo, impresion, orden, papel, grilla_hoja, pegar_lugar_ingecad, propiedades, seleccion, teclado_ingecad, texto, tipografias, uniones
 from .chaflan import ChaflanTool
 from .empalme import EmpalmeTool
 from .estirar import EstirarTool
@@ -111,6 +111,7 @@ def _document_open(ctx, document):
     editor_texto.instalar()
     tipografias.instalar()
     controldwg.instalar()
+    colores_dwg.instalar()
     papel.instalar()
     grilla_hoja.instalar()
     impresion.instalar()
@@ -559,6 +560,7 @@ propiedades.instalar()
 editor_texto.instalar()
 tipografias.instalar()
 controldwg.instalar()
+colores_dwg.instalar()
 papel.instalar()
 grilla_hoja.instalar()
 impresion.instalar()
